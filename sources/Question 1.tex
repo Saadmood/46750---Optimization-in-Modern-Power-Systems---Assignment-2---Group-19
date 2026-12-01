@@ -4,6 +4,29 @@ Let $i \in \mathcal{N}$ denote the consumer index and $t \in \mathcal{T}$ the ho
 $|\mathcal{N}| = 16$ and $|\mathcal{T}| = 24$.
 The models use a one-hour time resolution such that the hourly power and energy quantities are numerically equivalent.
 
+\textbf{Net consumption and local costs}
+The appliance decision vector $x_i$ is given by:
+\begin{equation}
+    x_i =
+    \left(\ell_{i,t}, d_{i,t}, g_{i,t},
+    p_{i,t}^{ch}, p_{i,t}^{dis}, S_{i,t}\right)_{t\in\mathcal{T}}
+    \label{eq:appliance_decision_vector}
+\end{equation}
+The local cost and net demand of member $i$ are given by:
+
+\begin{equation}
+    F_i(x_i) = \sum_{t \in \mathcal{T}}
+    \left(c_i^L d_{i,t} + c_i^G g_{i,t}\right)
+    \label{eq:local_economic_cost}
+\end{equation}
+\begin{equation}
+    q_{i,t} = \ell_{i,t} + p_{i,t}^{ch}
+    - g_{i,t} - p_{i,t}^{dis},
+    \quad i \in \mathcal{N},\; t \in \mathcal{T}
+    \label{eq:individual_net_demand}
+\end{equation}
+
+The first expression accounts for the disutility from deviating from the preferred load and the marginal cost of PV production. The second expression represents the member's signed net hourly consumption, accounting for PV generation and battery operation. Consumption and charging provide a positive net consumption as they they directly contribute to an increase in importing while generation and discharge lower the net consumption due to relying less on imports from the grid and instead from self sustained production or stored battery discharge. 
 \subsubsection{Common appliance model}
 \label{subsubs:q1_common_appliance_model}
 
@@ -88,7 +111,7 @@ PV generation is constrained by:
     \qquad \forall i,t
     \label{eq:pv_generation_limits}
 \end{equation}
-PV is constrained between 0 and the max generation possible. PV generation is time dependant meaning that its value changes with time as the electricity price changes, the cheaper option can fluctuate between importing or producing. This means that during periods of cheaper import, the optimizer can choose to curtail the PV generation. \textcolor{blue}{Consumers without PV were set to have no generation and hence no exporting of electricity possible.}
+PV is constrained between 0 and the max generation possible. PV generation is time dependant meaning that it can only be produced during the daytime hours. Additionally its worth changes with time as the electricity price changes, the cheaper option can fluctuate between importing or producing. This means that during periods of cheaper import, the optimizer can choose to curtail the PV generation. For consumers without PV systems, the available PV generation is set to zero for all hours. 
 The assigned parameters for PV are given in the table:
 \begin{table}[htbp]
     \centering
@@ -119,7 +142,7 @@ Some consumers have access to battery storage and discharge. Charging capacity i
     0 \leq S_{i,t} \leq \overline{S}_i
     \label{eq:battery_storage_capacity}
 \end{equation}
-State of Charge (SOC) is the current charge of the battery. It is given by the charging state of the previous hour as it directly affects whether to charge or discharge at the current hour. The charging and discharging rate are both affected by their respective efficiency. When charging, the energy stored is 95\% of what is expected and when discharging, the energy discharged is 5\% greater than the expected amount. 
+State of Charge (SOC) is the current charge of the battery. It is given by the charging state of the previous hour as it directly affects whether to charge or discharge at the current hour. The charging and discharging rate are both affected by their respective efficiency. During charging, some of the supplied energy is lost before being stored and during discharge, more energy must be removed from storage that is delivered to the consumer. These are all factors based off the charge and discharge efficiency. 
 \begin{equation}
     S_{i,t} = S_{i,t-1}
     + \eta_i^{ch}p_{i,t}^{ch}
@@ -134,7 +157,7 @@ State of Charge (SOC) is the current charge of the battery. It is given by the c
     S_{i,23} = S_i^{initial}
     \label{eq:battery_terminal_soc}
 \end{equation}
-Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. It was assumed to match the starting SOC to not artificially increase or decrease the consumption of electricity. It ensures the electricity in the battery starts and ends with the same amount. 
+Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. The terminal SOC is constrained to equal the initial SOC to prevent artificial cost savings from depleting the battery's initially stored energy without replenishing it. 
 The battery parameters presented in the problem are displayed in the following table:
 \begin{table}[htbp]
     \centering
@@ -154,24 +177,127 @@ The battery parameters presented in the problem are displayed in the following t
 \end{table}
 Consumers without batteries had been defined with 0 storage, charging or discharging capabilities. 
 
-\textbf{Net consumption and local costs}
-
-The local cost and net demand of member $i$ are given by:
+\subsubsection{Reference model R}
+\label{subsub:reference_model_R}
+The reference model considers the system without a contract where each consumer independently optimizes their imports $q_{i,t}^{imp}$ and exports $q_{i,t}^{exp}$. The new parameters are displayed in the following table:
+\begin{table}[htbp]
+    \centering
+    \caption{Electricity price and tariff parameters}
+    \label{tab:electricity_price_tariffs}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|l|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Meaning} & \textbf{Value} \\ \hline
+        $p_t$ & Day-ahead electricity price & Hourly \\ \hline
+        $\tau^{imp}$ & Import tariff & 0.50 DKK/kWh \\ \hline
+        $\tau^{exp}$ & Export tariff & 0.40 DKK/kWh \\ \hline
+    \end{tabular}
+\end{table}
+The objective function for the reference model is provided as follows:
+\textbf{Objective:}
 
 \begin{equation}
-    F_i(x_i) = \sum_{t \in \mathcal{T}}
-    \left(c_i^L d_{i,t} + c_i^G g_{i,t}\right)
-    \label{eq:local_economic_cost}
+\begin{aligned}
+\min_{x_i^{\mathcal{R}}}\quad
+&F_i(x_i)\\
+&+\sum_{t\in\mathcal{T}}
+\left[
+(p_t+\tau^{imp})q_{i,t}^{imp}
+-(p_t-\tau^{exp})q_{i,t}^{exp}
+\right]
+\end{aligned}
+\label{eq:reference_objective}
+\end{equation}
+The function minimizes the local cost added to the sum of the actual importing and exporting electricity price. The import tariff is added to the electricity to price as both contribute to increasing the costs of consumptions while the export tariff is subtracted from the electricity price since exporting lower the total costs which then also leads to the export revenue subtracting from the objective. 
+\textbf{Additional constraints:}
+
+\begin{equation}
+    q_{i,t}^{imp}-q_{i,t}^{exp}
+    = q_{i,t}
+    \qquad \forall t
+    \label{eq:reference_electricity_balance}
+\end{equation}
+The electricity balance equation assures that the import and export always equal the net electricity consumption of each consumer for each hour
+\begin{equation}
+    q_{i,t}^{imp},q_{i,t}^{exp} \geq 0
+    \qquad \forall t
+    \label{eq:reference_import_export_nonnegativity}
+\end{equation}
+\textbf{Aggregate optimal cost:}
+
+\begin{equation}
+    J^{\mathcal{R}}
+    = \sum_{i\in\mathcal{N}} J_i^{\mathcal{R},*}
+    \label{eq:reference_aggregate_optimal_cost}
+\end{equation}
+The consumers independently optimize due to not being bound by a contract. This leads to the consumption habits that minimizes the total costs for each consumer. 
+
+\subsubsection{Individual contracts I}
+\label{subsub:individual contract}
+Model I introduces an individual contract where a capacity limit is placed per consumer. Additionally, new parameters are also introduced. 
+
+\begin{table}[htbp]
+    \centering
+    \caption{Base-case contract parameters}
+    \label{tab:base_case_contract_parameters}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Base-case value} \\ \hline
+        Tariff discount $\beta^{DSO}$ & 75\% \\ \hline
+        Penalty $\alpha^{DSO}$ & 10 DKK/kWh \\ \hline
+        Aggregate capacity limit $\bar{P}_t^{DSO}$ & 9.39 kW \\ \hline
+        Discounted import tariff $a$ & 0.125 DKK/kWh \\ \hline
+        Discounted export tariff $b$ & 0.10 DKK/kWh \\ \hline
+    \end{tabular}
+\end{table}
+
+The discounted import and export tariffs are given by:
+
+\begin{equation}
+    a = (1-\beta^{DSO})\tau^{imp}
+    \label{eq:discounted_import_tariff}
 \end{equation}
 
 \begin{equation}
-    q_{i,t} = \ell_{i,t} + p_{i,t}^{ch}
-    - g_{i,t} - p_{i,t}^{dis},
-    \quad i \in \mathcal{N},\; t \in \mathcal{T}
-    \label{eq:individual_net_demand}
+    b = (1-\beta^{DSO})\tau^{exp}
+    \label{eq:discounted_export_tariff}
 \end{equation}
 
-The first expression accounts for the disutility from deviating from the preferred load and the marginal cost of PV production. The second expression represents the member's signed net hourly consumption, accounting for PV generation and battery operation. Consumption and charging provide a positive net consumption as they they directly contribute to an increase in importing while generation and discharge lower the net consumption due to relying less on imports from the grid and instead from self sustained production or stored battery discharge. (ill mention the grid electricity payments when i get to the baalnce equaiton. i dont think theres a point of mentoning it here)
+\textbf{Individual capacity allocation:}
 
-\subsection{Reference model R}
-\label{sub:reference_model_R}
+\begin{equation}
+    \bar{P}_{i,t}^{DSO}
+    = \kappa_i\bar{P}_t^{DSO}
+    \label{eq:individual_capacity_allocation}
+\end{equation}
+
+The shares $\kappa_i$ are proportional to each consumer's
+daily net electricity imports under the reference case.
+
+\textbf{Objective:}
+
+\begin{equation}
+\begin{aligned}
+\min_{x_i^{\mathcal{I}}}\quad
+&F_i(x_i)\\
+&+\sum_{t\in\mathcal{T}}\Big[
+(p_t+a)q_{i,t}^{imp}
+-(p_t-b)q_{i,t}^{exp}\\
+&\qquad+(\alpha^{DSO}-a)e_{i,t}
+\Big]
+\end{aligned}
+\label{eq:individual_contract_objective}
+\end{equation}
+
+\textbf{New constraints:}
+
+\begin{equation}
+    e_{i,t} \geq q_{i,t}^{imp}-\bar{P}_{i,t}^{DSO}
+    \label{eq:individual_capacity_exceedance}
+\end{equation}
+
+\begin{equation}
+    e_{i,t} \geq 0
+    \label{eq:individual_exceedance_nonnegativity}
+\end{equation}
