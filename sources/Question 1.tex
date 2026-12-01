@@ -28,7 +28,7 @@ The load constraints are given as:
     = \min(L^{max},\ell_{i,t}^{ref}+\Delta)
     \label{eq:max_load_constraint}
 \end{equation}
-The load is bounded minimally by the greater value between 0 or the preferred load subtracted by the maximum permitted hourly deviation to ensure the load does not fall within the negatives. It is maximally bounded by the smaller number between the maximal hourly load or the reference load added with the maximum permitted hourly deviation. The optimizer's flexibility is its ability to select any consumption value between the lower and upper bounds. The minimum daily energy requirement is presented as follows:
+The load is bounded minimally by the larger value between 0 or the preferred load subtracted by the maximum permitted hourly deviation to ensure the load does not fall within the negatives. It is maximally bounded by the smaller number between the maximal hourly load or the reference load added with the maximum permitted hourly deviation. The optimizer's flexibility is its ability to select any consumption value between the lower and upper bounds. The minimum daily energy requirement is presented as follows:
 \begin{equation}
     \sum_{t\in\mathcal{T}}\ell_{i,t}
     \geq E_i^{min}
@@ -77,7 +77,7 @@ The disutility coefficient for the four classes of consumers is given in table \
         C4 & 2.00 \\ \hline
     \end{tabular}
 \end{table}
-The greater the coefficient, the less economically flexible the consumer is and the greater incentive is needed for them to deviate from their preferred consumption. 
+A higher disutility coefficient represents lower economic flexibility. and the greater incentive is required to deviate from the preferred consumption. 
 
 \textbf{PV Formulation}
 PV generation is constrained by:
@@ -134,7 +134,7 @@ State of Charge (SOC) is the current charge of the battery. It is given by the c
     \label{eq:battery_terminal_soc}
 \end{equation}
 Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. The terminal SOC is constrained to equal the initial SOC to prevent artificial cost savings from depleting the battery's initially stored energy without replenishing it. 
-The battery parameters presented in the problem are displayed in the following table:
+The battery parameters presented in the problem are summarized in the following table:
 \begin{table}[htbp]
     \centering
     \caption{Battery parameters and their corresponding values}
@@ -179,7 +179,7 @@ The first expression accounts for the disutility from deviating from the preferr
 
 \subsubsection{Reference model R}
 \label{subsub:reference_model_R}
-The reference model considers the system without a contract where each consumer independently optimizes their imports $q_{i,t}^{imp}$ and exports $q_{i,t}^{exp}$. The new parameters are displayed in the following table:
+The reference model considers the system without a contract where each consumer independently optimizes their imports $q_{i,t}^{imp}$ and exports $q_{i,t}^{exp}$. The new parameters are summarized in the following table:
 \begin{table}[htbp]
     \centering
     \caption{Electricity price and tariff parameters}
@@ -208,7 +208,7 @@ The objective function for the reference model is provided as follows:
 \end{aligned}
 \label{eq:reference_objective}
 \end{equation}
-The function minimizes the local cost added to the sum of the actual importing and exporting electricity price. The import tariff is added to the electricity to price as both contribute to increasing the costs of consumptions while the export tariff is subtracted from the electricity price since exporting lower the total costs which then also leads to the export revenue subtracting from the objective. 
+The objective minimizes the sum of local economic costs and net electricity expenditure. The import tariff is added to the electricity to price as both contribute to increasing the costs of consumptions while the export tariff is subtracted from the electricity price since exporting lower the total costs which then also leads to the export revenue subtracting from the objective. 
 \textbf{Additional constraints:}
 
 \begin{equation}
@@ -217,7 +217,7 @@ The function minimizes the local cost added to the sum of the actual importing a
     \qquad \forall t
     \label{eq:reference_electricity_balance}
 \end{equation}
-The electricity balance equation assures that the import and export always equal the net electricity consumption of each consumer for each hour
+The electricity balance equation assures that the difference of import and export always equal the net electricity consumption of each consumer for each hour
 \begin{equation}
     q_{i,t}^{imp},q_{i,t}^{exp} \geq 0
     \qquad \forall t
@@ -230,7 +230,7 @@ The electricity balance equation assures that the import and export always equal
     = \sum_{i\in\mathcal{N}} J_i^{\mathcal{R},*}
     \label{eq:reference_aggregate_optimal_cost}
 \end{equation}
-The consumers independently optimize due to not being bound by a contract. This leads to the consumption habits that minimizes the total costs for each consumer. 
+The consumers independently optimize without being assigned a limit making it a suitable reference case to compare the other two models with. 
 
 \subsubsection{Individual contracts I}
 \label{subsub:individual contract}
@@ -252,7 +252,7 @@ Model I introduces an individual contract where a capacity limit is placed per c
     \end{tabular}
 \end{table}
 
-The discounted import and export tariffs are given by:
+The contract provides a discount on the import and export tariffs as an incentive by the DSO. The discounted import and export tariffs are given by:
 
 \begin{equation}
     a = (1-\beta^{DSO})\tau^{imp}
@@ -271,9 +271,7 @@ The discounted import and export tariffs are given by:
     = \kappa_i\bar{P}_t^{DSO}
     \label{eq:individual_capacity_allocation}
 \end{equation}
-
-The shares $\kappa_i$ are proportional to each consumer's
-daily net electricity imports under the reference case.
+The shares $\kappa_i$ are proportional to each consumer's daily net electricity imports under the reference case.
 
 \textbf{Objective:}
 
@@ -289,15 +287,57 @@ daily net electricity imports under the reference case.
 \end{aligned}
 \label{eq:individual_contract_objective}
 \end{equation}
-
+A new addition in this objective is the addition of the penalty function which is the cost of exceeding the limit provided by the DSO. 
 \textbf{New constraints:}
 
 \begin{equation}
     e_{i,t} \geq q_{i,t}^{imp}-\bar{P}_{i,t}^{DSO}
     \label{eq:individual_capacity_exceedance}
 \end{equation}
-
 \begin{equation}
     e_{i,t} \geq 0
     \label{eq:individual_exceedance_nonnegativity}
 \end{equation}
+\begin{equation}
+    e_{i,t}^{*}
+    = \max\left(0,q_{i,t}^{imp,*}
+    -\bar{P}_{i,t}^{DSO}\right)
+    \label{eq:optimal_individual_capacity_exceedance}
+\end{equation}
+\subsubsection{Centralized community C}
+\label{subsub:centralized_model_c}
+The final model introduced is the centralized community model. The model moves from one optimization problem rather than 16 independant problems where all consumers share one external limit and capacity limitation. All consumers have direct control of all appliances, perfect information and internal electricity sharing. 
+\textbf{Objective:}
+
+\begin{equation}
+\begin{aligned}
+\min_{x^{\mathcal{C}}}\quad
+&\sum_{i\in\mathcal{N}} F_i(x_i)\\
+&+\sum_{t\in\mathcal{T}}\Big[
+(p_t+a)P_t^{imp}
+-(p_t-b)P_t^{exp}\\
+&\qquad+(\alpha^{DSO}-a)e_t
+\Big]
+\end{aligned}
+\label{eq:community_contract_objective}
+\end{equation}
+The local cost is summed over all consumers as model seeks to minimize the total cost of the entire community rather than independently minimizing costs for each individual consumer. 
+
+\textbf{Community balance:}
+\begin{equation}
+    P_t^{imp}-P_t^{exp}
+    = \sum_{i\in\mathcal{N}} q_{i,t}
+    \label{eq:community_electricity_balance}
+\end{equation}
+The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. This constraint remains consistent through all models
+\textbf{Shared exceedance constraint:}
+\begin{equation}
+    e_t \geq P_t^{imp}-\bar{P}_t^{DSO}
+    \label{eq:community_capacity_exceedance}
+\end{equation}
+\textbf{Nonnegativity:}
+\begin{equation}
+    P_t^{imp}, P_t^{exp}, e_t \geq 0
+    \label{eq:community_nonnegativity}
+\end{equation}
+The centralized community model provides a system where the model can choose the importing and exporting patterns of individual consumers to lower the communal costs. Additionally, it has access to electricity pooling by utilizing the export from one consumer to another which is especially useful if flexibility is low. 
