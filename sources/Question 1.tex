@@ -287,7 +287,7 @@ The shares $\kappa_i$ are proportional to each consumer's daily net electricity 
 \end{aligned}
 \label{eq:individual_contract_objective}
 \end{equation}
-A new addition in this objective is the addition of the penalty function which is the cost of exceeding the limit provided by the DSO. 
+A new addition in this objective is the addition of the penalty function which is the cost of exceeding the limit provided by the DSO. Electricity imported below the capacity limit is subject to the discounted import tariff $a$. Electricity imported above it is subject to the penalty $\alpha^{DSO}$ instead of the discounted import tariff.  Therefore, to ensure the import tariff is not charged additionally during periods of exceedance, it is subtracted from the penalty cost. 
 \textbf{New constraints:}
 
 \begin{equation}
@@ -298,15 +298,17 @@ A new addition in this objective is the addition of the penalty function which i
     e_{i,t} \geq 0
     \label{eq:individual_exceedance_nonnegativity}
 \end{equation}
+Because exceeding the capacity limit is allowed with a penalty, these constraints are soft constraints.  
 \begin{equation}
     e_{i,t}^{*}
     = \max\left(0,q_{i,t}^{imp,*}
     -\bar{P}_{i,t}^{DSO}\right)
     \label{eq:optimal_individual_capacity_exceedance}
 \end{equation}
+The optimizer selects the smallest feasible exceedance since the object is being minimized and the coefficients are strictly posititive. 
 \subsubsection{Centralized community C}
 \label{subsub:centralized_model_c}
-The final model introduced is the centralized community model. The model moves from one optimization problem rather than 16 independant problems where all consumers share one external limit and capacity limitation. All consumers have direct control of all appliances, perfect information and internal electricity sharing. 
+The final model introduced is the centralized community model. The model moves from one optimization problem rather than 16 independent problems where all consumers share one external limit and capacity limitation. The community manager has direct control of all appliances, perfect information and internal electricity sharing. 
 \textbf{Objective:}
 
 \begin{equation}
@@ -329,7 +331,7 @@ The local cost is summed over all consumers as model seeks to minimize the total
     = \sum_{i\in\mathcal{N}} q_{i,t}
     \label{eq:community_electricity_balance}
 \end{equation}
-The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. This constraint remains consistent through all models
+The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The difference between the balance equation in model I and C is that the consumer in model I will always have to pay a penalty if the capacity limit has been exceeded irrespective of unused capacity from other consumers however in model C, the community benefits from unused capacity, sharing it with consumers that import outside their capacity limit. This is called capacity pooling. 
 \textbf{Shared exceedance constraint:}
 \begin{equation}
     e_t \geq P_t^{imp}-\bar{P}_t^{DSO}
@@ -340,4 +342,27 @@ The communal balance aggregates the net consumption over all individual consumer
     P_t^{imp}, P_t^{exp}, e_t \geq 0
     \label{eq:community_nonnegativity}
 \end{equation}
-The centralized community model provides a system where the model can choose the importing and exporting patterns of individual consumers to lower the communal costs. Additionally, it has access to electricity pooling by utilizing the export from one consumer to another which is especially useful if flexibility is low. 
+The centralized community model provides a system where the model can choose the importing and exporting patterns of individual consumers to lower the communal costs. Additionally, it has access to capacity pooling by utilizing the export from one consumer to another which is especially useful if flexibility is low. 
+
+\textbf{Model properties}
+So far, the system has established has its model properties summarized in the following:
+\begin{table}[htbp]
+    \centering
+    \caption{Mathematical properties of the optimization models}
+    \label{tab:optimization_model_properties}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \textbf{Property} & \textbf{Classification} \\ \hline
+        Problem class & Linear programming (LP) \\ \hline
+        Convexity & Convex \\ \hline
+        Decision variables & Continuous \\ \hline
+        Feasibility in base case & Feasible \\ \hline
+        Optimal objective & Finite \\ \hline
+        Strong duality & Holds \\ \hline
+        R and I & Separable across consumers \\ \hline
+        C & Coupled through community electricity balance \\ \hline
+        Hourly decomposition & Generally not possible \\ \hline
+    \end{tabularx}
+\end{table}
+The three models all have linear and affine objective functions and constraints making them all Linear Programs. 
