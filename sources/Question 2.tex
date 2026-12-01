@@ -1,0 +1,42 @@
+\subsection{Dynamic pricing model \(\mathcal{DP}\)}
+
+The community manager posts uniform hourly prices \(x_t\) and anticipates each member’s best response. The optimistic single-level reformulation is obtained by replacing every member’s lower-level LP by its KKT conditions and selecting, among the resulting best-response sets, the dispatch that maximises social welfare.
+
+\paragraph{Member's problem (lower level).}
+Given prices \(x_t\), member \(i\) solves
+\begin{align*}
+\min_{q_i,d_i^\pm,pv_i,\dots}\quad
+&\sum_t x_t(q_i^{\text{imp}}-q_i^{\text{exp}})
++c_i^L(d_i^++d_i^-)
++c_i^{\text{PV}}pv_{i,t}\\
+\text{s.t.}\quad
+&q_i^{\text{imp}}-q_i^{\text{exp}}+pv_i-l_i-ch_i+dis_i=0,\\
+&l_i-l_i^{\text{ref}}=d_i^+-d_i^-,\\
+&\underline{l}_{i,t}\le l_i\le\overline{l}_{i,t},\quad
+\sum_t l_i\ge E_i^{\min},\\
+&0\le pv_i\le\overline{pv}_{i,t},
+\quad\text{battery dynamics and bounds (if present)}.
+\end{align*}
+
+\paragraph{Manager’s problem (upper level).}
+\begin{align*}
+\min_{x,q,G^{\text{imp}},G^{\text{exp}},\dots}\quad
+&\sum_t\bigl[\lambda_t(G_t^{\text{imp}}-G_t^{\text{exp}})
++a(G_t^{\text{imp}}-e_t)+bG_t^{\text{exp}}+\alpha^{DSO}e_t\bigr]\\
+&+\sum_i\sum_t\bigl[c_i^L(d_i^++d_i^-)+c_i^{\text{PV}}pv_{i,t}\bigr]\\
+\text{s.t.}\quad
+&G_t=G_t^{\text{imp}}-G_t^{\text{exp}}=\sum_i(q_{i,t}^{\text{imp}}-q_{i,t}^{\text{exp}}),\\
+&e_t\ge G_t^{\text{imp}}-\bar{P}_t^{DSO},\\
+&\text{KKT conditions of every member (stationarity, primal/dual feasibility, complementarities)}.
+\end{align*}
+Complementarities are linearised with big-M (or SOS1). Budget balance and individual rationality are added as
+\begin{align*}
+\sum_{i,t}x_t(q_{i,t}^{\text{imp}}-q_{i,t}^{\text{exp}})
+&=\text{external cost},\\
+\text{payment}_i+\text{disutility}_i+\text{PV cost}_i
+&\le\text{cost}_i^{\mathcal{I}}.
+\end{align*}
+When the combination of uniform prices, budget balance and hard individual rationality is infeasible, we either (i) penalise IR slacks or (ii) allow differentiated prices \(x_{i,t}\).
+
+\paragraph{Solution concept.}
+We adopt the optimistic selection: among all best responses consistent with the KKT system the manager chooses the one that minimises social welfare. This recovers the centralised dispatch of \(\mathcal{C}\) when only the capacity limit is imposed.

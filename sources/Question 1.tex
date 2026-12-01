@@ -1,0 +1,168 @@
+\subsection{Mathematical Formulation}
+\label{subs:mathematical_formulation}
+\subsubsection{Common appliance model}
+\label{subsubs:q1_common_appliance_model}
+
+The problem introduces a congestion problem on the electricity grid during imports. The aggregate imports exceed the feeders capacity which is what DSO is trying to mitigate by introducing a capacity limitation to reduce the peak imports during congestion hours. The three models being compared are the reference, individual and communal.
+
+The reference model provides an example where no contract is provided by the DSO and each consumer independently optimizes based on the basic individual appliance constraints. The individual model provides a contract where a capacity limit is placed per person and each consumer optimizes for independently based on the capacity limit; this model also introduces discounted tariffs and penalties for exceeding the capacity limit. Lastly, the community model introduces a system where instead of individually optimizing for consumption, the centralized dispatch model optimizes for the system where the contractual capacity limit is shared. Individual appliance constraints still apply along with exceedance penalties which are applied to the communities shared meter. 
+
+The goal is to investigate which model optimally reduces the cost and whether or not the consumers would be willing to accept the two new models from the reference model or not. 
+
+
+The load constraints are given as:
+ \begin{equation}
+    \underline{\ell}_{i,t} \leq \ell_{i,t}
+    \leq \overline{\ell}_{i,t}
+    \label{eq:load_constraint}
+\end{equation}\begin{equation}
+    \underline{\ell}_{i,t}
+    = \max(0,\ell_{i,t}^{ref}-\Delta)
+    \label{eq:min_load_constraint}
+\end{equation}
+\begin{equation}
+    \overline{\ell}_{i,t}
+    = \min(L^{max},\ell_{i,t}^{ref}+\Delta)
+    \label{eq:max_load_constraint}
+\end{equation}
+The load is bounded minimally by the greater value between 0 or the preferred load subtracted by the maximum permitted hourly deviation to ensure the load does not fall within the negatives. It is maximally bounded by the smaller number between the maximal hourly load or the reference load added with the maximum permitted hourly deviation. The optimizer's flexibility is its ability to select any consumption value between the lower and upper bounds. The minimum daily energy requirement is presented as follows:
+\begin{equation}
+    \sum_{t\in\mathcal{T}}\ell_{i,t}
+    \geq E_i^{min}
+    \label{eq:min_daily_energy_requirment}
+\end{equation}
+
+This shows that the total daily consumption of consumer $i$ is at least as much or greater than the the minimum daily energy. \textcolor{red}{Without the minimum daily energy requirement, the optimizer could potentially consume less electricity while still satisfying every hourly load bound. The constraint prevents the optimizer from not making sure the consumers preferred load needs are still met}
+In the base case, the minimum daily energy requirement equal the total preferred daily consumption. 
+\begin{equation}
+    E_i^{min} = \sum_t \ell_{i,t}^{ref}
+    \label{eq:minimum_daily_consumption}
+\end{equation}
+\textbf{Load deviation and disutility}
+Disutility is described as the required benefit or incentive for a consumer in order to deviate from the preferred consumption. It is the flexibility a consumer offers to deviate from the original preferred consumption. The deviation is the amount of load that is deviated from the proffered consumption. The constraints for the load deviation are given below. 
+\begin{equation}
+    d_{i,t} \geq \ell_{i,t}-\ell_{i,t}^{ref}
+    \label{eq:positive_load_deviation}
+\end{equation}
+\begin{equation}
+    d_{i,t} \geq \ell_{i,t}^{ref}-\ell_{i,t}
+    \label{eq:negative_load_deviation}
+\end{equation}
+\begin{equation}
+    d_{i,t} \geq 0
+    \label{eq:load_deviation_nonnegativity}
+\end{equation}
+The constraints ensure nonnegativity of the load deviation. However, a constraint with absolute value functions would no longer keep this a linear program hence why 3 equations are used to achieve nonnegativity for the load deviation. 
+
+The disutility coefficient for the four classes of consumers is given in table \ref{tab:disutility_coefficients}. 
+
+\begin{table}[htbp]
+    \centering
+    \caption{Disutility coefficients for each consumer class}
+    \label{tab:disutility_coefficients}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Class} & \textbf{Disutility coefficient (DKK/kWh)} \\ \hline
+        C1 & 0.25 \\ \hline
+        C2 & 0.50 \\ \hline
+        C3 & 1.00 \\ \hline
+        C4 & 2.00 \\ \hline
+    \end{tabular}
+\end{table}
+The greater the coefficient, the less economically flexible the consumer is and the greater incentive is needed for them to deviate from their preferred consumption. 
+
+\textbf{Battery operation}
+Some consumers have access to battery storage and discharge. Charging capacity is defined as the maximum electricity that a battery can store and charging power is the rate of charging of the battery. 
+
+\begin{equation}
+    0 \leq p_{i,t}^{ch} \leq \overline{P}_i^{ch}
+    \label{eq:battery_charging_limits}
+\end{equation}
+\begin{equation}
+    0 \leq p_{i,t}^{dis} \leq \overline{P}_i^{dis}
+    \label{eq:battery_discharging_limits}
+\end{equation}
+\begin{equation}
+    0 \leq S_{i,t} \leq \overline{S}_i
+    \label{eq:battery_storage_capacity}
+\end{equation}
+State of Charge (SOC) is the current charge of the battery. Charging or discharging affects current and future SOC hence why it is based off previous hours as well. It is defined as:
+\begin{equation}
+    S_{i,t} = S_{i,t-1}
+    + \eta_i^{ch}p_{i,t}^{ch}
+    - \frac{p_{i,t}^{dis}}{\eta_i^{dis}}
+    \label{eq:battery_soc_evolution}
+\end{equation}
+\begin{equation}
+    S_{i,-1} = S_i^{initial}
+    \label{eq:battery_initial_soc}
+\end{equation}
+\begin{equation}
+    S_{i,23} = S_i^{initial}
+    \label{eq:battery_terminal_soc}
+\end{equation}
+The battery parameters presented in the problem are displayed in the following table:
+\begin{table}[htbp]
+    \centering
+    \caption{Battery parameters and their corresponding values}
+    \label{tab:battery_parameters}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Battery parameter} & \textbf{Value} \\ \hline
+        Maximum storage capacity & 2 kWh \\ \hline
+        Maximum charging power & 0.75 kW \\ \hline
+        Maximum discharging power & 0.75 kW \\ \hline
+        Charging efficiency & 95\% \\ \hline
+        Discharging efficiency & 95\% \\ \hline
+        Initial SOC & 1 kWh \\ \hline
+    \end{tabular}
+\end{table}
+Consumers without batteries had been defined with 0 storage, charging or discharging capabilities. 
+
+\textbf{Net consumption and local costs}
+
+The local cost and net demand of member $i$ are given by:
+
+\begin{equation}
+    F_i(x_i) = \sum_{t \in \mathcal{T}}
+    \left(c_i^L d_{i,t} + c_i^G g_{i,t}\right)
+    \label{eq:local_economic_cost}
+\end{equation}
+
+\begin{equation}
+    q_{i,t} = \ell_{i,t} + p_{i,t}^{ch}
+    - g_{i,t} - p_{i,t}^{dis},
+    \quad i \in \mathcal{N},\; t \in \mathcal{T}
+    \label{eq:individual_net_demand}
+\end{equation}
+
+The first expression accounts for the disutility from deviating from the preferred load and the marginal cost of PV production. The second expression represents the member's signed net hourly consumption, accounting for PV generation and battery operation. Consumption and charging provide a positive net consumption as they they directly contribute to an increase in importing while generation and discharge lower the net consumption due to relying less on imports from the grid and instead from self sustained production or stored battery discharge. (ill mention the grid electricity payments when i get to the baalnce equaiton. i dont think theres a point of mentoning it here)
+
+Let $i \in \mathcal{N}$ denote the consumer index and $t \in \mathcal{T}$ the hourly time index, where
+$|\mathcal{N}| = 16$ and $|\mathcal{T}| = 24$.
+The models use a one-hour time resolution such that the hourly power and energy quantities are numerically equivalent.
+
+The hourly load is constrained by its preferred consumption profile and maximum permitted deviation.
+
+\begin{equation}
+    \underline{\ell}_{i,t} \leq \ell_{i,t}
+    \leq \overline{\ell}_{i,t}
+    \qquad \forall i,t
+    \label{eq:hourly_load_limits}
+\end{equation}
+
+where
+
+\begin{equation}
+    \underline{\ell}_{i,t}
+    = \max(0,\ell_{i,t}^{ref}-\Delta)
+    \label{eq:lower_load_bound}
+\end{equation}
+
+\begin{equation}
+    \overline{\ell}_{i,t}
+    = \min(L^{max},\ell_{i,t}^{ref}+\Delta)
+    \label{eq:upper_load_bound}
+\end{equation}
