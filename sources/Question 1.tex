@@ -1,5 +1,9 @@
 \subsection{Mathematical Formulation}
 \label{subs:mathematical_formulation}
+Let $i \in \mathcal{N}$ denote the consumer index and $t \in \mathcal{T}$ the hourly time index, where
+$|\mathcal{N}| = 16$ and $|\mathcal{T}| = 24$.
+The models use a one-hour time resolution such that the hourly power and energy quantities are numerically equivalent.
+
 \subsubsection{Common appliance model}
 \label{subsubs:q1_common_appliance_model}
 
@@ -32,7 +36,7 @@ The load is bounded minimally by the greater value between 0 or the preferred lo
     \label{eq:min_daily_energy_requirment}
 \end{equation}
 
-This shows that the total daily consumption of consumer $i$ is at least as much or greater than the the minimum daily energy. \textcolor{red}{Without the minimum daily energy requirement, the optimizer could potentially consume less electricity while still satisfying every hourly load bound. The constraint prevents the optimizer from not making sure the consumers preferred load needs are still met}
+This shows that the total daily consumption of consumer $i$ is at least as much or greater than the the minimum daily energy. Without the minimum daily energy requirement, the optimizer could potentially consume less electricity while still satisfying every hourly load bound. The constraint prevents the optimizer from not meeting the consumers preferred consumption load and artificially reducing consumption to simply lower costs. 
 In the base case, the minimum daily energy requirement equal the total preferred daily consumption. 
 \begin{equation}
     E_i^{min} = \sum_t \ell_{i,t}^{ref}
@@ -52,7 +56,11 @@ Disutility is described as the required benefit or incentive for a consumer in o
     d_{i,t} \geq 0
     \label{eq:load_deviation_nonnegativity}
 \end{equation}
-The constraints ensure nonnegativity of the load deviation. However, a constraint with absolute value functions would no longer keep this a linear program hence why 3 equations are used to achieve nonnegativity for the load deviation. 
+The inequalities impose a lower bound equal to the absolute deviation to ensure nonnegativity. The strictly positive disutility coefficients makes unnecessarily large deviations economically undesirable which consequently, minimizes the objective making sure the auxiliary variable equals the absolute deviation at optimality.  Introducing the absolute function would not keep this as a linear program yet these 3 constraints ensure the same conditions.
+\begin{equation}
+    d_{i,t}^* = \left|\ell_{i,t}^*-\ell_{i,t}^{ref}\right|
+    \label{eq:optimal_absolute_load_deviation}
+\end{equation}
 
 The disutility coefficient for the four classes of consumers is given in table \ref{tab:disutility_coefficients}. 
 
@@ -72,6 +80,30 @@ The disutility coefficient for the four classes of consumers is given in table \
 \end{table}
 The greater the coefficient, the less economically flexible the consumer is and the greater incentive is needed for them to deviate from their preferred consumption. 
 
+\textbf{PV Formulation}
+PV generation is constrained by:
+
+\begin{equation}
+    0 \leq g_{i,t} \leq \overline{g}_{i,t}
+    \qquad \forall i,t
+    \label{eq:pv_generation_limits}
+\end{equation}
+PV is constrained between 0 and the max generation possible. \textcolor{blue}{The optimizer can choose to curtail PV generation despite having available PV generation capabilities. The reasons for this include the potential price of generating electricity exceeding the tariffs paid for importing or the ratio of exporting tariff and revenue recieved not being profitable or }
+The assigned parameters for PV are given in the table:
+\begin{table}[htbp]
+    \centering
+    \caption{PV system parameters}
+    \label{tab:pv_system_parameters}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Value} \\ \hline
+        Installed capacity per PV system & 3 kW \\ \hline
+        Marginal generation cost & 1.41 DKK/kWh \\ \hline
+        Number of consumers with PV & 8 \\ \hline
+    \end{tabular}
+\end{table}
+
 \textbf{Battery operation}
 Some consumers have access to battery storage and discharge. Charging capacity is defined as the maximum electricity that a battery can store and charging power is the rate of charging of the battery. 
 
@@ -87,7 +119,7 @@ Some consumers have access to battery storage and discharge. Charging capacity i
     0 \leq S_{i,t} \leq \overline{S}_i
     \label{eq:battery_storage_capacity}
 \end{equation}
-State of Charge (SOC) is the current charge of the battery. Charging or discharging affects current and future SOC hence why it is based off previous hours as well. It is defined as:
+State of Charge (SOC) is the current charge of the battery. It is given by the charging state of the previous hour as it directly affects whether to charge or discharge at the current hour. The charging and discharging rate are both affected by their respective efficiency. During charging, the battery is charged less than the expected amount and during discharging, the battery discharges more than the expected amount.
 \begin{equation}
     S_{i,t} = S_{i,t-1}
     + \eta_i^{ch}p_{i,t}^{ch}
@@ -102,6 +134,7 @@ State of Charge (SOC) is the current charge of the battery. Charging or discharg
     S_{i,23} = S_i^{initial}
     \label{eq:battery_terminal_soc}
 \end{equation}
+Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. It was assumed to match the starting SOC to not artificially increase or decrease the consumption of electricity. It keeps the overall import and export of electricity constant throughout the day. 
 The battery parameters presented in the problem are displayed in the following table:
 \begin{table}[htbp]
     \centering
@@ -140,29 +173,5 @@ The local cost and net demand of member $i$ are given by:
 
 The first expression accounts for the disutility from deviating from the preferred load and the marginal cost of PV production. The second expression represents the member's signed net hourly consumption, accounting for PV generation and battery operation. Consumption and charging provide a positive net consumption as they they directly contribute to an increase in importing while generation and discharge lower the net consumption due to relying less on imports from the grid and instead from self sustained production or stored battery discharge. (ill mention the grid electricity payments when i get to the baalnce equaiton. i dont think theres a point of mentoning it here)
 
-Let $i \in \mathcal{N}$ denote the consumer index and $t \in \mathcal{T}$ the hourly time index, where
-$|\mathcal{N}| = 16$ and $|\mathcal{T}| = 24$.
-The models use a one-hour time resolution such that the hourly power and energy quantities are numerically equivalent.
-
-The hourly load is constrained by its preferred consumption profile and maximum permitted deviation.
-
-\begin{equation}
-    \underline{\ell}_{i,t} \leq \ell_{i,t}
-    \leq \overline{\ell}_{i,t}
-    \qquad \forall i,t
-    \label{eq:hourly_load_limits}
-\end{equation}
-
-where
-
-\begin{equation}
-    \underline{\ell}_{i,t}
-    = \max(0,\ell_{i,t}^{ref}-\Delta)
-    \label{eq:lower_load_bound}
-\end{equation}
-
-\begin{equation}
-    \overline{\ell}_{i,t}
-    = \min(L^{max},\ell_{i,t}^{ref}+\Delta)
-    \label{eq:upper_load_bound}
-\end{equation}
+\subsection{Reference model R}
+\label{sub:reference_model_R}
