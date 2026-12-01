@@ -1,41 +1,17 @@
+The problem introduces a congestion problem on the electricity grid during imports. The aggregate imports exceed the feeders capacity which is what DSO is trying to mitigate by introducing a capacity limitation to reduce the peak imports during congestion hours. The three models being compared are the reference, individual and communal.
+
+The reference model provides an example where no contract is provided by the DSO and each consumer independently optimizes based on the basic individual appliance constraints. The individual model provides a contract where a capacity limit is placed per person and each consumer optimizes for independently based on the capacity limit; this model also introduces discounted tariffs and penalties for exceeding the capacity limit. Lastly, the community model introduces a system where instead of individually optimizing for consumption, the centralized dispatch model optimizes for the system where the contractual capacity limit is shared. Individual appliance constraints still apply along with exceedance penalties which are applied to the communities shared meter. 
+
+The goal is to investigate which model optimally reduces the cost and whether or not the consumers would be willing to accept the two new models from the reference model or not.
+
 \subsection{Mathematical Formulation}
 \label{subs:mathematical_formulation}
 Let $i \in \mathcal{N}$ denote the consumer index and $t \in \mathcal{T}$ the hourly time index, where
 $|\mathcal{N}| = 16$ and $|\mathcal{T}| = 24$.
 The models use a one-hour time resolution such that the hourly power and energy quantities are numerically equivalent.
 
-\textbf{Net consumption and local costs}
-The appliance decision vector $x_i$ is given by:
-\begin{equation}
-    x_i =
-    \left(\ell_{i,t}, d_{i,t}, g_{i,t},
-    p_{i,t}^{ch}, p_{i,t}^{dis}, S_{i,t}\right)_{t\in\mathcal{T}}
-    \label{eq:appliance_decision_vector}
-\end{equation}
-The local cost and net demand of member $i$ are given by:
-
-\begin{equation}
-    F_i(x_i) = \sum_{t \in \mathcal{T}}
-    \left(c_i^L d_{i,t} + c_i^G g_{i,t}\right)
-    \label{eq:local_economic_cost}
-\end{equation}
-\begin{equation}
-    q_{i,t} = \ell_{i,t} + p_{i,t}^{ch}
-    - g_{i,t} - p_{i,t}^{dis},
-    \quad i \in \mathcal{N},\; t \in \mathcal{T}
-    \label{eq:individual_net_demand}
-\end{equation}
-
-The first expression accounts for the disutility from deviating from the preferred load and the marginal cost of PV production. The second expression represents the member's signed net hourly consumption, accounting for PV generation and battery operation. Consumption and charging provide a positive net consumption as they they directly contribute to an increase in importing while generation and discharge lower the net consumption due to relying less on imports from the grid and instead from self sustained production or stored battery discharge. 
 \subsubsection{Common appliance model}
 \label{subsubs:q1_common_appliance_model}
-
-The problem introduces a congestion problem on the electricity grid during imports. The aggregate imports exceed the feeders capacity which is what DSO is trying to mitigate by introducing a capacity limitation to reduce the peak imports during congestion hours. The three models being compared are the reference, individual and communal.
-
-The reference model provides an example where no contract is provided by the DSO and each consumer independently optimizes based on the basic individual appliance constraints. The individual model provides a contract where a capacity limit is placed per person and each consumer optimizes for independently based on the capacity limit; this model also introduces discounted tariffs and penalties for exceeding the capacity limit. Lastly, the community model introduces a system where instead of individually optimizing for consumption, the centralized dispatch model optimizes for the system where the contractual capacity limit is shared. Individual appliance constraints still apply along with exceedance penalties which are applied to the communities shared meter. 
-
-The goal is to investigate which model optimally reduces the cost and whether or not the consumers would be willing to accept the two new models from the reference model or not. 
-
 
 The load constraints are given as:
  \begin{equation}
@@ -175,7 +151,31 @@ The battery parameters presented in the problem are displayed in the following t
         Initial SOC & 1 kWh \\ \hline
     \end{tabular}
 \end{table}
-Consumers without batteries had been defined with 0 storage, charging or discharging capabilities. 
+Consumers without batteries had been defined with 0 storage, charging or discharging capabilities.
+
+\textbf{Net consumption and local costs}
+The appliance decision vector $x_i$ is given by:
+\begin{equation}
+    x_i =
+    \left(\ell_{i,t}, d_{i,t}, g_{i,t},
+    p_{i,t}^{ch}, p_{i,t}^{dis}, S_{i,t}\right)_{t\in\mathcal{T}}
+    \label{eq:appliance_decision_vector}
+\end{equation}
+The local cost and net demand of member $i$ are given by:
+
+\begin{equation}
+    F_i(x_i) = \sum_{t \in \mathcal{T}}
+    \left(c_i^L d_{i,t} + c_i^G g_{i,t}\right)
+    \label{eq:local_economic_cost}
+\end{equation}
+\begin{equation}
+    q_{i,t} = \ell_{i,t} + p_{i,t}^{ch}
+    - g_{i,t} - p_{i,t}^{dis},
+    \quad i \in \mathcal{N},\; t \in \mathcal{T}
+    \label{eq:individual_net_demand}
+\end{equation}
+
+The first expression accounts for the disutility from deviating from the preferred load and the marginal cost of PV production. The second expression represents the member's signed net hourly consumption, accounting for PV generation and battery operation. Consumption and charging provide a positive net consumption as they they directly contribute to an increase in importing while generation and discharge lower the net consumption due to relying less on imports from the grid and instead from self sustained production or stored battery discharge.
 
 \subsubsection{Reference model R}
 \label{subsub:reference_model_R}
