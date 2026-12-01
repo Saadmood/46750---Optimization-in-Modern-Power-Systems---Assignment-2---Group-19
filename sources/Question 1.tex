@@ -88,7 +88,7 @@ PV generation is constrained by:
     \qquad \forall i,t
     \label{eq:pv_generation_limits}
 \end{equation}
-PV is constrained between 0 and the max generation possible. \textcolor{blue}{The optimizer can choose to curtail PV generation despite having available PV generation capabilities. The reasons for this include the potential price of generating electricity exceeding the tariffs paid for importing or the ratio of exporting tariff and revenue recieved not being profitable or }
+PV is constrained between 0 and the max generation possible. PV generation is time dependant meaning that its value changes with time as the electricity price changes, the cheaper option can fluctuate between importing or producing. This means that during periods of cheaper import, the optimizer can choose to curtail the PV generation. \textcolor{blue}{Consumers without PV were set to have no generation and hence no exporting of electricity possible.}
 The assigned parameters for PV are given in the table:
 \begin{table}[htbp]
     \centering
@@ -119,7 +119,7 @@ Some consumers have access to battery storage and discharge. Charging capacity i
     0 \leq S_{i,t} \leq \overline{S}_i
     \label{eq:battery_storage_capacity}
 \end{equation}
-State of Charge (SOC) is the current charge of the battery. It is given by the charging state of the previous hour as it directly affects whether to charge or discharge at the current hour. The charging and discharging rate are both affected by their respective efficiency. During charging, the battery is charged less than the expected amount and during discharging, the battery discharges more than the expected amount.
+State of Charge (SOC) is the current charge of the battery. It is given by the charging state of the previous hour as it directly affects whether to charge or discharge at the current hour. The charging and discharging rate are both affected by their respective efficiency. When charging, the energy stored is 95\% of what is expected and when discharging, the energy discharged is 5\% greater than the expected amount. 
 \begin{equation}
     S_{i,t} = S_{i,t-1}
     + \eta_i^{ch}p_{i,t}^{ch}
@@ -134,7 +134,7 @@ State of Charge (SOC) is the current charge of the battery. It is given by the c
     S_{i,23} = S_i^{initial}
     \label{eq:battery_terminal_soc}
 \end{equation}
-Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. It was assumed to match the starting SOC to not artificially increase or decrease the consumption of electricity. It keeps the overall import and export of electricity constant throughout the day. 
+Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. It was assumed to match the starting SOC to not artificially increase or decrease the consumption of electricity. It ensures the electricity in the battery starts and ends with the same amount. 
 The battery parameters presented in the problem are displayed in the following table:
 \begin{table}[htbp]
     \centering
