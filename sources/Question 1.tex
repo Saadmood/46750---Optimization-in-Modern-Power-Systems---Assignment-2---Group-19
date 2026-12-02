@@ -233,7 +233,7 @@ The electricity balance equation assures that the difference of import and expor
 The consumers independently optimize without being assigned a limit making it a suitable reference case to compare the other two models with. 
 
 \subsubsection{Individual contracts I}
-\label{subsub:individual contract}
+\label{subsub:individual_contract}
 Model I introduces an individual contract where a capacity limit is placed per consumer. Additionally, new parameters are also introduced. 
 
 \begin{table}[htbp]
@@ -439,21 +439,25 @@ The models were evaluated using different methods.
 \textbf{Community perspective}
 The economic benefit  relative to the reference case is given by:
 \begin{equation}
-    B^{C\mid\mathcal{R}} = J^{\mathcal{R}}-J^C \\
-      B^{I\mid\mathcal{R}} = J^{\mathcal{R}}-J^I
+    B^{X\mid\mathcal{R}} = J^{\mathcal{R}}-J^X
     \label{eq:economic_benefit_relative_to_reference}
 \end{equation}
 The percentage economic benefit:
 \begin{equation}
-    B_{\%}^{C\mid\mathcal{R}}
-    = \frac{J^{\mathcal{R}}-J^C}
-    {J^{\mathcal{R}}}\times 100\% \\
-     B_{\%}^{I\mid\mathcal{R}}
-    = \frac{J^{\mathcal{R}}-J^I}
+    B_{\%}^{X\mid\mathcal{R}}
+    = \frac{J^{\mathcal{R}}-J^X}
     {J^{\mathcal{R}}}\times 100\%
     \label{eq:percentage_economic_benefit_relative_to_reference}
 \end{equation}
-This method was used to the determine the improvement upon the reference model. It is compared to the reference model as the reference model provides the default case from where the contracts are then implemented and if the model improves substantially upon the reference model, the improved model would be an attractive model for the consumers and the DSO.
+Where $X \in \{\mathcal{I}, \mathcal{C}\}$. 
+This method was used to the determine the improvement upon the reference model. It is compared to the reference model as the reference model provides the default case from where the contracts are then implemented. An economic improvement therefore establishes collective attractiveness to consumers, not necessarily congestion improvement or individual rationality. 
+The peak reduction metric is then described as:
+\[
+R_{\mathrm{peak}}^{X|\mathcal{R}}
+=
+\frac{\max_t A_t^{\mathcal{R}}-\max_t A_t^X}
+{\max_t A_t^{\mathcal{R}}}\times 100\%
+\]
 \textbf{DSO perspective}
 Firstly, the aggregate hourly imports are defined:
 \begin{equation}
@@ -471,7 +475,7 @@ Firstly, the aggregate hourly imports are defined:
     = P_t^{imp,\mathcal{C}}
     \label{eq:community_aggregate_import}
 \end{equation}
-The hourly imports are summed for each consumer in model R and I. Model C automatically uses the communal import which is already aggregated for all consumers. The following metrics are defined. 
+The hourly imports are summed for each consumer in models $\mathcal{R}$ and $\mathcal{I}$. Model $\mathcal{C}$ automatically uses the communal import, which is already aggregated for all consumers. The following metrics are defined. 
 \begin{table}[H]
     \centering
     \caption{Congestion metrics and their mathematical expressions}
@@ -495,11 +499,13 @@ The hourly imports are summed for each consumer in model R and I. Model C automa
     \end{tabularx}
 \end{table}
 
-$\Delta t $ is defined as a change of one hour. \textcolor{red}{$\epsilon$ is the value chosen in place of 0 in the program to account for the negligible rounding differences from being classified as congestion. The economic metrics give insight to the overall costs of the model but does not provide information on the congestion. This is because the model allows for the import during periods of congestion as the constraint is soft and only a penalty is applied. This is why a congestion model is separately accounted for.}
+$\Delta t $ is defined as the duration of each time interval. A numerical tolerance $\epsilon$ is introduced because numerical computations can produce very small apparent exceedances. In order to compensate for the very small exceeedances, the value of $\epsilon$ is set at $10^{-4}kW$.  Without this tolerance, even a unrealistically small exceedance would be counted as a congested hour. 
+
+The economic metrics give insight to the overall costs of the model but does not provide information on the congestion. This is because the model allows for the import during periods of congestion as the constraint is soft and only a penalty is applied. This is why a congestion metric is separately accounted for. Additionally, another reason for assessing both metrics is because the DSO and community have different objects. The model can perform well from one perspective and poorly from another. An important relationship can be overlooked if only one metric is assessed. Furthermore, the soft constraint provides another reason to measure exceedance explicitly, since compliance with the capacity limit is not guaranteed by the optimization. 
 
  \subsubsection{Base-case numerical results}
  \label{subsub:economical_performance}
- The base case presents the optimal costs of the three models as the following.
+ The base case presents the optimal costs of the three models as the following:
  \begin{table}[H]
     \centering
     \caption{Base-case economic costs relative to the reference}
@@ -517,7 +523,9 @@ $\Delta t $ is defined as a change of one hour. \textcolor{red}{$\epsilon$ is th
         & \textbf{372.16} & 6.55\% lower \\ \hline
     \end{tabularx}
 \end{table}
-The cost breakdown is summarized as the following:
+The results show that compared to the reference, model $\mathcal{I}$ performed poorly, substantially increasing the total costs making it an unattractive model. Model $\mathcal{C}$ on the other hand performed slightly better however, the total cost is not sufficient to determine whether it is an attractive model for each individual consumer. 
+
+The cost breakdown is summarized as the following table and figure:
 \begin{table}[H]
     \centering
     \caption{Economic cost breakdown for the three models}
@@ -538,8 +546,6 @@ The cost breakdown is summarized as the following:
         & \textbf{372.16} \\ \hline
     \end{tabularx}
 \end{table}
-
-This cost breakdown is displayed in the following figure:
 \begin{figure}
     \centering
     \includegraphics[width=1\linewidth]{figures/02_cost_breakdown.png}
@@ -547,6 +553,9 @@ This cost breakdown is displayed in the following figure:
     \label{fig:q1_economic_cost_composition}
 \end{figure}
 The numerical findings can be summarized in the following table:
+The cost breakdown displays the contribution of each component within the total cost. The penalties and disutility in model $\mathcal{I}$ substantially inflates the the total cost despite having relatively similar figures in PV generation, energy imports, and having considerably lower grid tariffs. Model $\mathcal{C}$ in the other hand does not experience any penalties and keeps a moderate amount of disutility and significantly lowers grid tariffs. Its combination results in the lowest total cost by a slight margin.
+
+A more detailed comparison is summarized in the following table:
 \begin{table}[H]
     \centering
     \caption{Economic cost and savings comparison between the three models}
@@ -564,3 +573,26 @@ The numerical findings can be summarized in the following table:
         Eliminated penalties from I to C & 42.88 \\ \hline
     \end{tabularx}
 \end{table}
+Comparing the base case parameters, model $\mathcal{C}$ performs the most optimally as it results in the lowest total cost. 
+\subsubsection{Congestion performance}
+\label{subsub:congestion_performance}
+The congestion metric is an important metric to consider.
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Metric} & $\mathcal{R}$ & $\mathcal{I}$ & $\mathcal{C}$ \\
+\hline
+Peak import (kW)                       & 27.60 & 11.08 & 9.39 \\
+First peak hour                        & 11    & 12    & 0 \\
+Maximum exceedance (kW)                & 18.21 & 1.69  & 0 \\
+Total exceedance (kWh)                 & 66.30 & 4.29  & 0 \\
+Congested hours                        & 9     & 3     & 0 \\
+Peak reduction relative to $\mathcal{R}$ & -- & 59.85\% & 65.98\% \\
+\hline
+\end{tabular}
+\caption{Comparison of peak import and grid congestion metrics.}
+\label{tab:congestion_metrics}
+\end{table}
+
+Based on these values, model I would be attractive to the DSO as it significantly reduces the congestion but as established earlier, the total costs make it economically unattractive to the consumers. Model C manages to completely remove exceedance. This is because its advantages where it allows electricity sharing and capacity pooling as mentioned earlier in section \ref{subsub:centralized_model_c}. The table verifies this by showing the peak import of model C being lower than capacity limit of the problem case. After considering both the congestion and economic metrics, model C appears to satisfy both the consumers and DSO. 
