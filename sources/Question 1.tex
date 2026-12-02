@@ -288,6 +288,8 @@ The shares $\kappa_i$ are proportional to each consumer's daily net electricity 
 \label{eq:individual_contract_objective}
 \end{equation}
 A new addition in this objective is the addition of the penalty function which is the cost of exceeding the limit provided by the DSO. Electricity imported below the capacity limit is subject to the discounted import tariff $a$. Electricity imported above it is subject to the penalty $\alpha^{DSO}$ instead of the discounted import tariff.  Therefore, to ensure the import tariff is not charged additionally during periods of exceedance, it is subtracted from the penalty cost. 
+
+
 \textbf{New constraints:}
 
 \begin{equation}
@@ -305,7 +307,30 @@ Because exceeding the capacity limit is allowed with a penalty, these constraint
     -\bar{P}_{i,t}^{DSO}\right)
     \label{eq:optimal_individual_capacity_exceedance}
 \end{equation}
-The optimizer selects the smallest feasible exceedance since the object is being minimized and the coefficients are strictly posititive. 
+The optimizer selects the smallest feasible exceedance since the object is being minimized and the coefficients:
+\begin{equation}
+    \alpha^{DSO}-a > 0
+    \label{eq:positive_exceedance_penalty}
+\end{equation}
+are strictly positive. 
+
+Additionally, the decision vector introduces new parameters for this model:
+\begin{equation}
+    x_i^{\mathcal{I}} =
+    \left(
+    x_i,
+    (q_{i,t}^{imp},q_{i,t}^{exp},e_{i,t})_{t\in\mathcal{T}}
+    \right)
+    \label{eq:individual_contract_decision_vector}
+\end{equation}
+
+\textbf{Aggregate optimal cost}
+\begin{equation}
+    J^{\mathcal{I}}
+    = \sum_{i\in\mathcal{N}} J_i^{\mathcal{I},*}
+    \label{eq:individual_aggregate_optimal_cost}
+\end{equation}
+The consumer independently optimizes the cost with the consideration of the newly added capacity limit and its exceedance penalty. 
 \subsubsection{Centralized community C}
 \label{subsub:centralized_model_c}
 The final model introduced is the centralized community model. The model moves from one optimization problem rather than 16 independent problems where all consumers share one external limit and capacity limitation. The community manager has direct control of all appliances, perfect information and internal electricity sharing. 
@@ -331,7 +356,7 @@ The local cost is summed over all consumers as model seeks to minimize the total
     = \sum_{i\in\mathcal{N}} q_{i,t}
     \label{eq:community_electricity_balance}
 \end{equation}
-The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The difference between the balance equation in model I and C is that the consumer in model I will always have to pay a penalty if the capacity limit has been exceeded irrespective of unused capacity from other consumers however in model C, the community benefits from unused capacity, sharing it with consumers that import outside their capacity limit. This is called capacity pooling. 
+The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The difference between the balance equation in model I and C is that the consumer in model I will always have to pay a penalty if the capacity limit has been exceeded irrespective of unused capacity from other consumers however in model C, the community benefits from unused capacity, sharing it with consumers that import outside their capacity limit. This is called electricity sharing. Alongside that, the consumers can directly utilize the exported PV from another . 
 \textbf{Shared exceedance constraint:}
 \begin{equation}
     e_t \geq P_t^{imp}-\bar{P}_t^{DSO}
@@ -344,10 +369,20 @@ The communal balance aggregates the net consumption over all individual consumer
 \end{equation}
 The centralized community model provides a system where the model can choose the importing and exporting patterns of individual consumers to lower the communal costs. Additionally, it has access to capacity pooling by utilizing the export from one consumer to another which is especially useful if flexibility is low. 
 
+The centralized decision vector is given by:
+\begin{equation}
+    x^{\mathcal{C}} =
+    \left(
+    (x_i)_{i\in\mathcal{N}},
+    (P_t^{imp},P_t^{exp},e_t)_{t\in\mathcal{T}}
+    \right)
+    \label{eq:community_contract_decision_vector}
+\end{equation}
+
 \textbf{Model properties}
 
-So far, the system has established has its model properties summarized in the following:
-\begin{table}[htbp]
+So far, the system has established has its model properties summarized in the following table:
+\begin{table}[H]
     \centering
     \caption{Mathematical properties of the optimization models}
     \label{tab:optimization_model_properties}
@@ -367,9 +402,31 @@ So far, the system has established has its model properties summarized in the fo
     \end{tabularx}
 \end{table}
 The three models all have linear and affine objective functions and constraints making them all Linear Programs. Linear equality and inequality constraints define a convex feasible region, and a linear objective function is convex. Therefore the three optimization problems are convex. 
-Each problem contains one operating schedule that satisfies every constraint. Considering a case of no PV generation, load deviation, battery charging or discharging, and only preferred consumption, every appliance constrained is still satisfied in the base case. \textbf{Model R:} Consumers can import the entire electricity demand because there isno contractual import limit. \textbf{Model I:} Consumers can import their entire demand; if the individual limits are exceeded, the exceedance variable provides a penalty but does not limit the consumption. \textbf{Model C:} The community can import its total electricity demand and if the shared limit is exceeded, the community exceedance variable accounts for it similarly to Model I. This feasibility is attributed to the soft constraints which allow the models to consume beyond the capacity limit with a penalty rather than completely limiting them. The models are bounded as the optimizer produces an optimal solution and can not reduce the objective towards negative infinity. 
-Because the LP's are feasible and have finite objective values, strong duality holds: $J^*_{primal} = J^*_{dual}$. This means that the optimal primal and dual objective values are equal. This is important as the dual variable $\lambda  _t$ represents the marginal exonomic cost of suplying an additional unit of net electricity demand in hour \$t\$. 
-R and I do not affect another consumer's constraints or objective function therefore, 16 indeendant optimization propblems can be solved. Under C, the shared electricity balance and shared capacity limit couple the consumers together. 
-The SOC equation links the decisions made in one hour with the available storage in subsequent hours directly influencing it. This means that the optimization cannot occur hour independantly. 
 
- 
+Each problem contains one operating schedule that satisfies every constraint. Considering a case of no PV generation, load deviation, battery charging or discharging, and only preferred consumption, every appliance constrained is still satisfied in the base case. \textbf{Model R:} Consumers can import the entire electricity demand because there is no contractual import limit. \textbf{Model I:} Consumers can import their entire demand; if the individual limits are exceeded, the exceedance variable provides a penalty but does not limit the consumption. \textbf{Model C:} The community can import its total electricity demand and if the shared limit is exceeded, the community exceedance variable accounts for it similarly to Model I. This feasibility is attributed to the soft constraints which allow the models I and C to consume beyond the capacity limit with a penalty rather than completely limiting them. 
+
+The models are bounded as the optimizer produces an optimal solution and can not reduce the objective towards negative infinity. This is because the physical appliance variables are bounded by their physical bounds and the load deviation is positively penalized. The simultaneous imports and exports in R increase cost by $\tau^{imp} + \tau^{exp}$ for each additional matched unit while in models I and C, the cost increases by at least $a +b$ for each additional unit. Furthermore, the exceedance variable penalized when $\alpha ^{DSO}>a$. These constraints inhibit the model from continuously optimizing towards infinity by inflating the costs or breaking the rules. 
+
+Because the LP's are feasible and have finite objective values, strong duality holds: $J^*_{primal} = J^*_{dual}$. This means that the optimal primal and dual objective values are equal. This is important as the dual variable $\lambda  _t$ represents the marginal economic cost of supplying an additional unit of net electricity demand in hour $t$. This variable is used as the internal electricity price in the settlement mechanism.
+
+R and I do not affect another consumer's constraints or objective function therefore, 16 independent optimization problems can be solved. Under C, the shared electricity balance and shared capacity limit couple the consumers together. 
+\begin{equation}
+    \sum_{t\in\mathcal{T}}\ell_{i,t}
+    \geq E_i^{min}
+    \label{eq:minimum_daily_energy_requirement}
+\end{equation}
+This means that the the consumer cannot generally optimize for each hour independantly because its daily energy requirment couples the hourly consumption decisions. 
+The SOC equation links the decisions made in one hour with the available storage in subsequent hours directly influencing it. This means that the optimization cannot occur hour independently. 
+
+\textbf{Model comparison}
+An inequality can be established is as follows:
+\begin{equation}
+    J^{\mathcal{C},*} \leq J^{\mathcal{I}}
+    \label{eq:community_individual_cost_inequality}
+\end{equation}
+This states the the total costs of model I must be at least equal to or greater than the total costs of model C but cannot be less than it. This is because model C can reproduce the appliance schedules obtained under I, while benefiting from shared metering and pooled capacity. Centralized optimization can then potentially improve upon those schedules. However, this does not imply:
+\begin{equation}
+    J^{\mathcal{C},*} \leq J^{\mathcal{R}}
+    \label{eq:community_reference_cost_inequality}
+\end{equation}
+Because model R does not face the same appliance schedules or capacity constraints. 
