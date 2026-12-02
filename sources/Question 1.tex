@@ -551,7 +551,7 @@ The cost breakdown is summarized as the following table and figure:
 \end{table}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\linewidth]{figures/02_cost_breakdown.png}
+    \includegraphics[width=0.75\linewidth]{figures/q1_cost_breakdown.png}
     \caption{Economic cost composition}
     \label{fig:q1_economic_cost_composition}
 \end{figure}
@@ -602,7 +602,9 @@ Based on these values, model I would be attractive to the DSO as it significantl
 
 \subsubsection{Sensitivity analysis}
 \label{subsub:sensitivity_analysis}
-The sensitivity analysis aims to consider how the optimal costs of the models vary by modifying different parameters. Figure \ref{fig:tariffs_sensitivity_analysis} displays the results of varying the tariff discount.
+The sensitivity analysis aims to consider how the optimal costs of the models vary by modifying different parameters.
+\textbf{Tariffs sensitivity analysis}
+Figure \ref{fig:tariffs_sensitivity_analysis} displays the results of varying the tariff discount.
 \begin{table}[H]
     \centering
     \caption{Sensitivity of economic costs to the tariff discount}
@@ -631,8 +633,8 @@ The sensitivity analysis aims to consider how the optimal costs of the models va
     \label{fig:tariffs_sensitivity_analysis}
 \end{figure}
 
-The figure shows how varying the tariffs affects the optimal cost relative to the reference cost. It concludes that if the contractual models did not offer tariffs discount, then the reference model would have provided the lowest optimal cost. Additionally, model $\mathcal{I}$ remains greater than the reference model even at 99\% tariffs discount indicating that even a large tariff discount does not make the model more optimal than the reference. The reason for this would the exceedance penalties and large deviation costs experienced in model $\mathcal{I}$ as discussed in table \ref{tab:base_case_cost_breakdown}. 
-Model $\mathcal{C}$ reaches a break even point at approximately 48.38\%. This is the point where the optimal cost of $\mathcal{C}$ improves upon $\mathcal{R}$. After this point, the cost only lowers further. The DSO would theoretically 
+The figure shows how varying the tariffs affects the optimal cost relative to the reference cost. It concludes that if the contractual models did not offer tariff discount, then the reference model would have provided the lowest optimal cost. Additionally, model $\mathcal{I}$ remains greater than the reference model even at 99\% tariffs discount indicating that even a large tariff discount does not make the model more optimal than the reference. The reason for this would the exceedance penalties and large deviation costs experienced in model $\mathcal{I}$ as discussed in table \ref{tab:base_case_cost_breakdown}. 
+Model $\mathcal{C}$ reaches a break-even point at approximately 48.38\%. This is the point where the optimal cost of $\mathcal{C}$ improves upon $\mathcal{R}$. After this point, the cost only lowers further. The DSO would theoretically have no reason to offer an excessively larger discount following the break-even point however, it cannot be concluded that it is the optimal discount for the DSO. Individual rationality and DSO revenue would also require consideration. 
 
 \begin{figure}
     \centering
@@ -640,4 +642,58 @@ Model $\mathcal{C}$ reaches a break even point at approximately 48.38\%. This is
     \caption{Tariff discounts effect on exceedance}
     \label{fig:tariff_discount_exceedance}
 \end{figure}
-Looking at the effect of tariff discounts on exceedance, there appears to be no change by altering the tariff discounts. All models remain consistent from their default exceedance and C maintains its zero capacity exceedance. 
+Figure \ref{fig:tariff_discount_exceedance} appears to show no change in the exceedance by altering the tariff discounts. The tariffs offer little to no incentive to import more than the capacity limit than default as the penalty is unaffected by the tariff discount. All models remain consistent from their default exceedance and $\mathcal{C}$ maintains its zero capacity exceedance. 
+
+\textbf{Capacity limit sensitivity}
+The following plot displays the affect of varying the capacity limit on the optimal cost. 
+\begin{table}[H]
+    \centering
+    \caption{Congestion performance under varying aggregate capacity limits}
+    \label{tab:capacity_sensitivity_congestion}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|r|r|r|}
+        \hline
+        \textbf{Capacity (kW)}
+        & \textbf{R exceedance}
+        & \textbf{I exceedance}
+        & \textbf{C exceedance} \\ \hline
+        4.695  & 111.65 & 39.16 & 39.92 \\ \hline
+        7.043  & 87.43  & 8.06  & 0.00  \\ \hline
+        \textbf{9.390}
+        & \textbf{66.30}
+        & \textbf{4.29}
+        & \textbf{0.00} \\ \hline
+        11.738 & 51.18  & 1.65  & 0.00  \\ \hline
+        14.085 & 37.24  & 0.28  & 0.00  \\ \hline
+        18.780 & 18.20  & $\approx 0$ & 0.00 \\ \hline
+    \end{tabularx}
+\end{table}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/q1_capacity_sensitivity.png}
+    \caption{Capacity limit sensitivity analysis}
+    \label{fig:capacity_limit_sensitivity_analysis}
+\end{figure}
+The figure displays large levels of change when varying the capacity limit. Increasing the capacity limit relaxes the soft constraint as more electricity can be imported without being penalized which lowers disutility costs and exceedance penalties, lowering the overall cost. Furthermore, both contractual models lowering their optimal costs below reference.  The break-even intervals are displayed as follows:
+\begin{table}[H]
+    \centering
+    \caption{Break-even capacity intervals for the individual
+    and community contracts}
+    \label{tab:break_even_capacity}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Model} & \textbf{Break-even capacity interval} \\ \hline
+        $\mathcal{C}$ & 8.169--8.263 kW \\ \hline
+        $\mathcal{I}$ & 13.334--13.428 kW \\ \hline
+    \end{tabular}
+\end{table}
+C therefore becomes economically attractive under a substantially tighter capacity limit than I. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/q1_capacity_sensitivity_exceedance.png}
+    \caption{Capacity limit's affect on exceedance}
+    \label{fig:placeholder}
+\end{figure}
+All three models lower in exceedance as the capacity limit is lowered. As the capacity limit is increased, the amount exceeded from the limit lowers hence why the reference model is affected as well. Model C's exceedance reaches 0 around a capacity limit of 7kW and model I's exceedance reaches 0 around a capacity limit of 13kW. A tight capacity limit results in high exceedance which is what the DSO wants to avoid which incentivises the DSO to offer larger capacity limits. 
