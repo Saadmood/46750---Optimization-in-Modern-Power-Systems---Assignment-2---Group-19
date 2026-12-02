@@ -433,6 +433,7 @@ Because model R does not face the same tariffs and has no contractual capacity r
 
 \subsection{Numerical analysis}
 \label{sub:numerical_analysis}
+
 \subsubsection{Evaluation metrics}
 \label{subsub:evaluation_metrics}
 The models were evaluated using different methods. 
@@ -504,7 +505,7 @@ $\Delta t $ is defined as the duration of each time interval. A numerical tolera
 The economic metrics give insight to the overall costs of the model but does not provide information on the congestion. This is because the model allows for the import during periods of congestion as the constraint is soft and only a penalty is applied. This is why a congestion metric is separately accounted for. Additionally, another reason for assessing both metrics is because the DSO and community have different objects. The model can perform well from one perspective and poorly from another. An important relationship can be overlooked if only one metric is assessed. Furthermore, the soft constraint provides another reason to measure exceedance explicitly, since compliance with the capacity limit is not guaranteed by the optimization. 
 
  \subsubsection{Base-case numerical results}
- \label{subsub:economical_performance}
+ \label{subsub:base_case_numerical_results}
  The base case presents the optimal costs of the three models as the following:
  \begin{table}[H]
     \centering
@@ -523,7 +524,9 @@ The economic metrics give insight to the overall costs of the model but does not
         & \textbf{372.16} & 6.55\% lower \\ \hline
     \end{tabularx}
 \end{table}
-The results show that compared to the reference, model $\mathcal{I}$ performed poorly, substantially increasing the total costs making it an unattractive model. Model $\mathcal{C}$ on the other hand performed slightly better however, the total cost is not sufficient to determine whether it is an attractive model for each individual consumer. 
+The results show that compared to the reference, model $\mathcal{I}$ performed poorly, substantially increasing the total costs making it an unattractive model. This is because capacity limit is applied individually where the optimizer optimizes for independently for each consumer. However, if some consumers have high disutility coefficients, incentivise deviations would lead to a considerable in increase in the internal cost. Otherwise, the optimizer can choose to exceed the capacity limit which leads to penalties. 
+
+Model $\mathcal{C}$ on the other hand performed slightly better however, the total cost is not sufficient to determine whether it is an attractive model for each individual consumer. A centralized model allows for shared capacity and centralized optimization where the reliance on economically flexible consumers and consumer exports alleviates largely the issues associated with $\mathcal{I}$
 
 The cost breakdown is summarized as the following table and figure:
 \begin{table}[H]
@@ -546,9 +549,9 @@ The cost breakdown is summarized as the following table and figure:
         & \textbf{372.16} \\ \hline
     \end{tabularx}
 \end{table}
-\begin{figure}
+\begin{figure}[H]
     \centering
-    \includegraphics[width=1\linewidth]{figures/02_cost_breakdown.png}
+    \includegraphics[width=0.75\linewidth]{figures/02_cost_breakdown.png}
     \caption{Economic cost composition}
     \label{fig:q1_economic_cost_composition}
 \end{figure}
@@ -576,7 +579,7 @@ A more detailed comparison is summarized in the following table:
 Comparing the base case parameters, model $\mathcal{C}$ performs the most optimally as it results in the lowest total cost. 
 \subsubsection{Congestion performance}
 \label{subsub:congestion_performance}
-The congestion metric is an important metric to consider.
+The congestion metric is an important metric to consider. The following table summarizes the congestion performance. 
 \begin{table}[H]
 \centering
 \begin{tabular}{lccc}
@@ -595,4 +598,46 @@ Peak reduction relative to $\mathcal{R}$ & -- & 59.85\% & 65.98\% \\
 \label{tab:congestion_metrics}
 \end{table}
 
-Based on these values, model I would be attractive to the DSO as it significantly reduces the congestion but as established earlier, the total costs make it economically unattractive to the consumers. Model C manages to completely remove exceedance. This is because its advantages where it allows electricity sharing and capacity pooling as mentioned earlier in section \ref{subsub:centralized_model_c}. The table verifies this by showing the peak import of model C being lower than capacity limit of the problem case. After considering both the congestion and economic metrics, model C appears to satisfy both the consumers and DSO. 
+Based on these values, model I would be attractive to the DSO as it significantly reduces the congestion but as established earlier, the total costs make it economically unattractive to the consumers. Model C manages to completely remove exceedance. This is because its advantages where it allows electricity sharing and capacity pooling as mentioned earlier in section \ref{subsub:centralized_model_c}. The table verifies this by showing the peak import of model C being equal to the capacity limit of the problem case. After considering both the congestion and economic metrics, model C appears to satisfy the DSO. Whether or not the model $\mathcal{C}$ satisfied the consumers over model $\mathcal{R}$ must be further investigated. 
+
+\subsubsection{Sensitivity analysis}
+\label{subsub:sensitivity_analysis}
+The sensitivity analysis aims to consider how the optimal costs of the models vary by modifying different parameters. Figure \ref{fig:tariffs_sensitivity_analysis} displays the results of varying the tariff discount.
+\begin{table}[H]
+    \centering
+    \caption{Sensitivity of economic costs to the tariff discount}
+    \label{tab:tariff_discount_sensitivity}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|r|r|r|}
+        \hline
+        \textbf{Tariff discount}
+        & \textbf{R (DKK)}
+        & \textbf{I (DKK)}
+        & \textbf{C (DKK)} \\ \hline
+        0\%  & 398.24 & 543.73 & 442.02 \\ \hline
+        25\% & 398.24 & 523.08 & 419.89 \\ \hline
+        50\% & 398.24 & 501.85 & 396.68 \\ \hline
+        \textbf{75\%} & \textbf{398.24} & \textbf{480.13}
+        & \textbf{372.16} \\ \hline
+        90\% & 398.24 & 466.95 & 357.28 \\ \hline
+        99\% & 398.24 & 458.94 & 348.32 \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/q1_discount_sensitivity_tariffs.png}
+    \caption{Tariffs sensitivity analysis}
+    \label{fig:tariffs_sensitivity_analysis}
+\end{figure}
+
+The figure shows how varying the tariffs affects the optimal cost relative to the reference cost. It concludes that if the contractual models did not offer tariffs discount, then the reference model would have provided the lowest optimal cost. Additionally, model $\mathcal{I}$ remains greater than the reference model even at 99\% tariffs discount indicating that even a large tariff discount does not make the model more optimal than the reference. The reason for this would the exceedance penalties and large deviation costs experienced in model $\mathcal{I}$ as discussed in table \ref{tab:base_case_cost_breakdown}. 
+Model $\mathcal{C}$ reaches a break even point at approximately 48.38\%. This is the point where the optimal cost of $\mathcal{C}$ improves upon $\mathcal{R}$. After this point, the cost only lowers further. The DSO would theoretically 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/q1_discount_sensitivity_exceedance.png}
+    \caption{Tariff discounts effect on exceedance}
+    \label{fig:tariff_discount_exceedance}
+\end{figure}
+Looking at the effect of tariff discounts on exceedance, there appears to be no change by altering the tariff discounts. All models remain consistent from their default exceedance and C maintains its zero capacity exceedance. 

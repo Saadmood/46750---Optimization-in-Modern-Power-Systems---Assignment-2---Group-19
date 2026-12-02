@@ -1,3 +1,299 @@
+\subsection{Risk-neutral stochastic pricing}\label{sec:q3-sdpe}
+
+This part asks whether the manager gains anything by modelling the uncertainty on the members' profiles when it
+posts its prices, compared with the deterministic prices of Question~2, and what budget balance and individual
+rationality imposed in expectation guarantee once the profiles are realised. We first define the scenarios
+(Section~\ref{sec:q3-scen}), the risk-neutral model (Section~\ref{sec:q3-model}) and its deterministic baseline
+(Section~\ref{sec:q3-dp}), then the evaluation protocol (Section~\ref{sec:q3-eval}), our hypotheses and the results.
+
+\subsubsection{Uncertainty and scenario sets}\label{sec:q3-scen}
+
+Each member $i\in\mathcal{I}$ scales its reference profile by one parameter $\theta_{i}$, drawn independently per
+member from a scaled Beta distribution on $[0.8,1.2]$ with mean $1$ and concentration $\kappa=2$ (uniform), as
+defined in \texttt{preference\_uncertainty\_params.json}. In scenario $s$, the reference load, the daily minimum and
+the hourly bounds of member $i$ become
+\begin{equation}
+  \begin{gathered}
+  l^{\mathrm{ref}}_{its}=\overline{L}\,\rho_t^{\,\theta_{is}},\qquad
+  E^{\min}_{is}=\sum_{t\in\mathcal{T}} l^{\mathrm{ref}}_{its},\qquad
+  \underline{l}_{its}=\max(0,\,l^{\mathrm{ref}}_{its}-1),\qquad
+  \overline{l}_{its}=\min(\overline{L},\,l^{\mathrm{ref}}_{its}+1),\\
+  \forall i\in\mathcal{I},\,t\in\mathcal{T},\,s\in\mathcal{S},
+  \end{gathered}
+  \label{eq:q3-scen}
+\end{equation}
+with $\rho_t$ the reference capacity factor of day d1 and $\overline{L}=3$~kWh/h. The disutility slopes are not
+uncertain. Joint scenarios are merged with the aligned rule (scenario $s$ takes draw $s$ of every member) and are
+equiprobable, $\pi_s=1/N$. The in-sample set has 50 scenarios (seed 1), of which the first $N$ are used, so the sets
+are nested; the out-of-sample set has 100 scenarios (seed 1001), common to every model compared. The drawn
+$\theta$ stay within the bounds (in sample $[0.8005,1.1999]$, mean $0.998$; out of sample $[0.8000,1.1998]$, mean
+$0.9995$) and every scenario's daily minimum equals its reference energy (deviation $<10^{-14}$~kWh).
+
+\subsubsection{The risk-neutral model \texorpdfstring{$\mathcal{SDP}^{E}$}{SDP-E}}\label{sec:q3-model}
+
+$\mathcal{SDP}^{E}$ is the model $\mathcal{DP}^{BB+IR}$ of Question~2 in which the lower level, the meter and the
+payments are indexed by scenario, while the posted price vector $\boldsymbol{x}=(x_t)_{t\in\mathcal{T}}$ stays a
+single first-stage decision taken before $\theta$ is known. Only what changes is stated.
+
+\paragraph{Lower level.} For every $s\in\mathcal{S}$ and $i\in\mathcal{I}$, member $i$ solves its problem of
+Question~2 \eqref{eq:Q2-member} with the scenario data \eqref{eq:q3-scen}; its decisions $\boldsymbol{y}_{is}$
+(import, export, load, PV, battery) and its multipliers carry the index $s$. The problem is replaced by its KKT
+conditions \eqref{eq:Q2-kkt}, one system per member and per scenario, with the same big-M linearisation of the
+complementarity conditions. Its cost at the optimum is linearised by strong duality as in Question~2,
+\begin{equation}
+  f_{is}(\boldsymbol{x}) = \sum_{t} x_t\,(q^{\mathrm{imp}}_{its}-q^{\mathrm{exp}}_{its})
+  + c^{L}_i \sum_t |l_{its}-l^{\mathrm{ref}}_{its}| + c^{PV}\sum_t g_{its}
+  = D_{is}(\boldsymbol{x},\boldsymbol{\lambda}_{is}),\qquad \forall i,\,s, \label{eq:q3-sd}
+\end{equation}
+where $D_{is}$ is the dual objective of member $i$ in scenario $s$, linear in $\boldsymbol{x}$ and in the
+multipliers $\boldsymbol{\lambda}_{is}$ because $\theta$ only enters right-hand sides.
+
+\paragraph{Upper level.} For every scenario, the meter of Question~2 \eqref{eq:Q2-meter} holds with
+$P^{\mathrm{imp}}_{ts}$, $P^{\mathrm{exp}}_{ts}$ and the exceedance $e_{ts}$, and the cost paid to the DSO is
+\begin{equation}
+  C^{DSO}_s=\sum_{t}\Big[p_t\,(P^{\mathrm{imp}}_{ts}-P^{\mathrm{exp}}_{ts})
+  +(1-\beta)\big(\tau^{\mathrm{imp}}(P^{\mathrm{imp}}_{ts}-e_{ts})+\tau^{\mathrm{exp}}P^{\mathrm{exp}}_{ts}\big)
+  +\alpha\,e_{ts}\Big],\qquad \forall s. \label{eq:q3-dso}
+\end{equation}
+The manager minimises the expected community cost (the payments are internal transfers and cancel):
+\begin{align}
+  \min_{\boldsymbol{x},\,(\boldsymbol{y}_{is},\boldsymbol{\lambda}_{is},\boldsymbol{z}_{is})}\;
+  & \sum_{s\in\mathcal{S}}\pi_s\Big(C^{DSO}_s+\sum_{i\in\mathcal{I}}\big[c^{L}_i\textstyle\sum_t|l_{its}-l^{\mathrm{ref}}_{its}|+c^{PV}\sum_t g_{its}\big]\Big)
+  \label{eq:q3-obj}\\
+  \text{s.t.}\;
+  & \sum_{s}\pi_s\Big(\sum_{i}\textstyle\sum_t x_t(q^{\mathrm{imp}}_{its}-q^{\mathrm{exp}}_{its})-C^{DSO}_s\Big)=0,
+  \label{eq:q3-bb}\\
+  & \sum_{s}\pi_s\big(f_{is}(\boldsymbol{x})-C^{I}_{is}\big)\le 0,\qquad \forall i\in\mathcal{I},
+  \label{eq:q3-ir}\\
+  & \text{lower-level KKT systems, meter \eqref{eq:Q2-meter}, } 0\le x_t\le 15,\qquad \forall s,\,t,\nonumber
+\end{align}
+where $\boldsymbol{z}_{is}$ are the complementarity binaries and $C^{I}_{is}$ is the cost of member $i$ under its
+individual contract (model $\mathcal{I}$) in scenario $s$, the benchmark used in Question~2. Budget balance
+\eqref{eq:q3-bb} and individual rationality \eqref{eq:q3-ir} hold in expectation; the payments in
+\eqref{eq:q3-bb} are linearised by \eqref{eq:q3-sd}.
+
+\paragraph{Modelling choices.} The manager posts the prices before $\theta$ is realised and does not observe it, so
+$\boldsymbol{x}$ is a first-stage decision common to all scenarios, while the members react once they know their own
+profile: their decisions, multipliers and binaries, the meter, the DSO cost and the payments are second-stage
+quantities indexed by $s$. The model is therefore a two-stage stochastic program, and one price vector cannot be
+optimal in every scenario; what this costs is measured by the value of the stochastic solution
+(Section~\ref{sec:q3-eval}). Budget balance and IR are imposed in expectation, as the base model requires. The members'
+imports, and hence the payments and the DSO bill, change from one scenario to the next, so a single price vector
+cannot balance $N$ daily budgets at once; balancing the budget on average is acceptable because the manager can
+carry a surplus on one day over to a deficit on another. Likewise, IR in expectation is a relaxation chosen by the
+manager: it accepts that a member may lose on some days, and it does not guarantee that every member is better off
+every day. The benchmark $C^{I}_{is}$ is the one of Question~2, so that the comparison isolates the effect of the
+uncertainty rather than of a change of benchmark; it is computed per scenario because a member's cost under its
+individual contract depends on its own profile, which it knows when it decides. Finally, the exact meter of
+Question~2 is kept: without its binaries, the community could import and export in the same hour, or report an
+exceedance larger than the real one, which inflates $C^{DSO}_s$ artificially and lets the equality
+\eqref{eq:q3-bb} be met by ``burning'' money instead of through the prices.
+
+\paragraph{Class and size.} $\mathcal{SDP}^{E}$ is a mixed-integer linear program: the objective and the
+constraints are linear and the complementarity conditions bring binaries, so it is non-convex. It remains linear
+under uncertainty because $\theta$ enters only the right-hand sides (reference, bounds, daily minimum): the
+stationarity conditions keep the same form in every scenario and the dual objective in \eqref{eq:q3-sd} stays
+linear. Its size grows linearly in $N$ and in the members: per scenario, $77|\mathcal{I}|+30|\mathcal{I}^{PV}|+
+144|\mathcal{I}^{B}|+48$ binaries ($2\,672$ in the base case: one per bound that can be active, two per hour for the exact
+meter), $7\,256$ variables and $7\,296$ constraints, plus the 24 prices, the budget-balance constraint and the
+16 IR constraints; $N=10$ gives $26\,720$ binaries, $72\,584$ variables and $72\,977$ constraints.
+
+\paragraph{Implementation.} \texttt{src/pricing.py}, class \texttt{PricingModel} (one class for $\mathcal{DP}$ and
+$\mathcal{SDP}^{E}$, switches \texttt{require\_bb}, \texttt{require\_ir}, \texttt{mode}); scenarios in
+\texttt{src/q3\_scenarios.py}; commands in Section~6 of the README (\texttt{python q3\_run.py sdp|nstudy|compare}).
+Gurobi~14 with a $0.5\,\%$ MIP gap and a time limit of 900 to 3\,600~s. A complete MIP start is built from the prices
+of a cheaper solution (deterministic prices, or the solution at the previous $N$): the members' responses, duals and
+binaries are computed at those prices, then the prices are re-optimised with the binaries fixed (a linear program).
+
+\subsubsection{Deterministic baseline and validation}\label{sec:q3-dp}
+
+The baseline $\mathcal{DP}$ is the same model on the single expected scenario ($\theta_i=1$ for every member) with
+the same requirements (budget balance and IR against $\mathcal{I}$) and price bounds, so that the difference between
+the two measures only the value of modelling the uncertainty. Its prices are the deterministic prices of
+Question~2. Since $\rho_t^{\theta}$ is convex in $\theta$, the expected scenario is not the expectation of the
+scenarios: the expected daily energy exceeds the energy at $\theta=1$ (Jensen), so $\mathcal{DP}$ plans for less
+consumption than the members have on average.
+
+With one scenario at $\theta=1$, the model reproduces the three results of Question~2 to the reported precision:
+$372.162$ (cap only, equal to $\mathcal{C}$), $372.199$ (budget balance) and $373.782$ (budget balance and IR) DKK, at
+a gap of $10^{-4}$. For every price vector reported, re-solving each member's LP at the posted prices returns the
+anticipated response (largest cost difference $10^{-8}$~DKK), and no dual big-M is active.
+
+\subsubsection{Evaluation protocol and metrics}\label{sec:q3-eval}
+
+Every price vector is evaluated in the same way, in sample and on the 100 out-of-sample scenarios
+(\texttt{src/q3\_evaluation.py}). For a scenario and fixed prices, (1) each member's LP gives its optimal cost
+$V_{is}$; (2) one community LP minimises the community cost over all members' schedules subject to the members'
+constraints, the meter and $f_{is}\le V_{is}+\delta$ for every member. Step (2) keeps only schedules each member
+would choose, and selects among them the combination best for the manager: the optimistic reading that the
+bilevel models assume, so that in-sample and out-of-sample results measure the same thing. Budget balance and IR
+are not imposed in the evaluation: they are outcomes. At $\theta=1$, the evaluation of the deterministic prices
+returns the objective of $\mathcal{DP}$.
+
+The metrics are the daily community cost $C_s$ (cost paid to the DSO, disutility and PV cost; lower is better) and
+its components; the budget surplus $B_s$ (payments minus $C^{DSO}_s$; a deficit if negative); and the IR gain of
+each member, $C^{I}_{is}-f_{is}$ (a violation if negative). Each is reported as a mean, a frequency and a quantile.
+The value of the stochastic solution is estimated on the common out-of-sample set as
+$\mathrm{VSS}=\overline{C}^{\,\mathcal{DP}}-\overline{C}^{\,\mathcal{SDP}^E}$, with a paired $t$-test on the
+per-scenario differences.
+
+\subsubsection{Hypotheses}\label{sec:q3-hyp}
+
+We state five hypotheses before observing the results.
+\begin{itemize}
+  \item[H1] \emph{$\mathcal{DP}$ costs more out of sample than it anticipates.} Because $\rho_t^{\theta}$ is convex in
+  $\theta$, the expected energy exceeds the energy at $\theta=1$: the deterministic prices are set for less
+  consumption than the members have on average, which leads to more exceedance and penalty than planned.
+  \item[H2] \emph{With few scenarios, $\mathcal{SDP}^E$ does not beat $\mathcal{DP}$ out of sample.} With $N\le5$ the
+  sample does not represent the distribution and the prices are fitted to it: a large optimism gap (in-sample cost
+  well below the out-of-sample cost) and a VSS close to zero or negative.
+  \item[H3] \emph{The optimism gap shrinks and the VSS grows with $N$}, as the sample becomes representative.
+  \item[H4] \emph{Budget balance and IR imposed in expectation are violated on many out-of-sample days}, whatever $N$,
+  and the members that lose are those without flexibility (no PV, no battery).
+  \item[H5] \emph{The size grows linearly in $N$, the solve time much faster}: the number of binaries is multiplied
+  by $N$ and branch-and-bound is exponential in the worst case.
+\end{itemize}
+
+\subsubsection{Results}\label{sec:q3-res}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Deterministic and stochastic prices, in sample (the scenarios each model was solved on; $\mathcal{DP}$
+evaluated on the first 10 in-sample scenarios) and out of sample (100 common scenarios). Costs in DKK/day.}
+\label{tab:q3-compare}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{$\mathcal{DP}$} & \multicolumn{2}{c}{$\mathcal{SDP}^{E}$, $N=5$} & \multicolumn{2}{c}{$\mathcal{SDP}^{E}$, $N=10$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & in & out & in & out & in & out\\
+\midrule
+Expected community cost & 379.96 & 380.43 & 371.50 & 380.20 & 378.19 & \textbf{378.29}\\
+Community cost, 95\,\% quantile & 398.18 & 414.61 & 377.36 & 420.52 & 392.99 & \textbf{406.83}\\
+Expected penalty & 4.91 & 5.61 & 1.51 & 5.75 & 2.85 & \textbf{3.06}\\
+Penalty, 95\,\% quantile & 12.12 & 18.59 & 2.54 & 28.43 & 5.93 & \textbf{9.07}\\
+Expected exceedance (kWh) & 0.49 & 0.56 & 0.15 & 0.58 & 0.29 & \textbf{0.31}\\
+Expected budget surplus & $-3.44$ & $-4.26$ & 0.00 & $-4.48$ & 0.00 & \textbf{$-0.47$}\\
+Share of days in deficit & 0.80 & 0.54 & 0.60 & 0.59 & 0.40 & \textbf{0.40}\\
+Budget surplus, 5\,\% quantile & $-12.16$ & $-20.39$ & $-1.54$ & $-26.01$ & $-4.94$ & \textbf{$-10.22$}\\
+Share of days with an IR violation & 0.90 & 0.91 & 0.80 & 0.92 & 0.80 & 0.85\\
+Members worse off than $\mathcal{I}$ (mean) & 1.50 & 1.55 & 1.60 & 1.53 & 1.20 & 1.25\\
+Largest IR loss & $-1.84$ & $-2.38$ & $-2.29$ & $-2.80$ & $-2.29$ & $-2.80$\\
+VSS out of sample (95\,\% CI) & \multicolumn{2}{c}{--} & \multicolumn{2}{c}{$+0.23$ [$-0.61$, $1.08$]} & \multicolumn{2}{c}{$\mathbf{+2.14}$ [$1.52$, $2.77$]}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Effect of the uncertainty on the deterministic prices.}
+The deterministic prices anticipate a cost of 373.80~DKK at $\theta=1$ but cost 380.43~DKK on average out of sample
+(Table~\ref{tab:q3-compare}), which confirms H1: the members consume more on average than at the expected
+parameters, and the prices plan for too little. The requirements of Question~2 do not survive the uncertainty either:
+the manager is in deficit on 54\,\% of the days ($-4.26$~DKK on average) and at least one member is worse off than
+under its individual contract on 91\,\% of them.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.5\linewidth]{figures/q3_cost_ecdf.pdf}
+\caption{Empirical distribution of the daily community cost on the 100 out-of-sample scenarios. The three price
+vectors coincide on the cheap days; with $N=10$ the costly days cost less.}
+\label{fig:q3-cost}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/q3_vss_paired.pdf}
+\caption{Cost of $\mathcal{DP}$ minus cost of $\mathcal{SDP}^{E}$ on the same out-of-sample scenario (positive: the
+stochastic prices are cheaper), with the mean and its 95\,\% confidence interval. With $N=10$ the stochastic prices
+lose at most 0.36~DKK on a scenario and gain up to 12.8~DKK on the costly ones; with $N=5$ they are not
+distinguishable from $\mathcal{DP}$.}
+\label{fig:q3-vss}
+\end{figure}
+
+\paragraph{Value of the stochastic solution.}
+With $N=5$, the stochastic prices are not distinguishable from the deterministic ones: the VSS is $+0.23$~DKK/day
+with a 95\,\% confidence interval containing zero ($p=0.59$), they are cheaper on only 45\,\% of the scenarios and lose
+up to 24.8~DKK on one of them. With $N=10$, the VSS is $+2.14$~DKK/day ($[1.52,2.77]$, $p<10^{-9}$), about 0.6\,\% of
+the cost. The gain is asymmetric (Figs.~\ref{fig:q3-cost}--\ref{fig:q3-vss}): on the cheap days the three price
+vectors give the same cost, while on the costly ones $N=10$ is clearly cheaper; it never loses more than 0.36~DKK on a
+scenario and gains up to 12.8~DKK. The 95\,\% quantile of the cost drops from 414.6 to 406.8~DKK and that of the
+penalty from 18.6 to 9.1~DKK, with an expected exceedance of 0.31 instead of 0.56~kWh: the value of the stochastic
+solution comes from the bad days, where the profiles are higher than declared. This confirms H2 and H3.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.49\linewidth]{figures/q3_budget_ecdf.pdf}\hfill
+\includegraphics[width=0.49\linewidth]{figures/q3_ir_members.pdf}
+\caption{Constraints imposed in expectation, out of sample. Left: daily budget surplus of the manager (left of
+zero: a deficit). Right: share of the scenarios in which a member pays more than under its individual contract,
+for the members that lose at least once.}
+\label{fig:q3-constraints}
+\end{figure}
+
+\paragraph{Budget balance and individual rationality out of sample.}
+In sample, the budget is balanced in expectation (surplus $\approx 0$) but not day by day: 60\,\% of the in-sample
+days are in deficit at $N=5$. Out of sample, the average deficit shrinks with $N$ ($-4.48$~DKK at $N=5$, $-0.47$~DKK
+at $N=10$), but a deficit still occurs on 40\,\% of the days (Fig.~\ref{fig:q3-constraints}, left). IR is violated
+for at least one member on 85 to 92\,\% of the days for every model. The losers are C1, C2 and C3, the members
+without PV or battery, on 23 to 48\,\% of the scenarios, for losses of at most 2.8~DKK
+(Fig.~\ref{fig:q3-constraints}, right): they buy their whole energy, including in the capped hours where the price
+carries the congestion rent, and can only shift their load, which C3 (slope 1~DKK/kWh) does little. With $N=10$, the
+battery members gain more (C3\_B never loses, against 57\,\% of the days with $\mathcal{DP}$) while C3\_PV starts
+losing (15\,\%). This confirms H4: constraints imposed in expectation hold on average in sample, but they protect
+neither the manager nor the members day by day. Protecting against these violations is the object of the risk-averse
+models of Section~\ref{sec:q3-risk}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/q3_convergence_N.pdf}
+\caption{Expected community cost of $\mathcal{SDP}^{E}$ in sample (dashed) and out of sample (solid) against the
+number of in-sample scenarios $N$ (nested sets, same out-of-sample set), with $\mathcal{DP}$ out of sample as
+reference. The two curves meet at $N=10$.}
+\label{fig:q3-n}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Solves of the base stochastic model against $N$ (Gurobi 14, Apple M5, 10 threads, MIP gap $0.5\,\%$).}
+\label{tab:q3-solves}
+\begin{tabular}{rrlrrrr}
+\toprule
+$N$ & binaries & status & objective & best bound & gap (\%) & time (s)\\
+\midrule
+1 (DP, $\theta=1$) & 2\,672 & optimal & 373.80 & -- & 0.44 & 22\\
+1 & 2\,672 & time limit & 382.02 & 375.23 & 1.78 & 900\\
+2 & 5\,344 & optimal & 373.44 & 371.61 & 0.49 & 5\\
+3 & 8\,016 & optimal & 368.98 & 367.43 & 0.42 & 151\\
+5 & 13\,360 & optimal & 371.50 & -- & 0.37 & 846\\
+10 & 26\,720 & time limit & 378.19 & 375.94 & 0.60 & 3\,600\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Accuracy against computation: the study over $N$.}
+Out of sample, the expected cost of $\mathcal{SDP}^E$ decreases with $N$ (384.0, 381.5, 381.4, 380.2 and 378.3~DKK
+for $N=1,2,3,5,10$) and falls below $\mathcal{DP}$ (380.4~DKK) only from $N=5$, significantly only at $N=10$
+(Fig.~\ref{fig:q3-n}). The optimism gap is 2.0, 8.1, 12.7, 8.7 and 0.1~DKK: with few scenarios, the model believes it
+does much better than it does, and at $N=10$ the in-sample and out-of-sample costs coincide. The first five
+in-sample scenarios are cheaper than the average day ($\mathcal{DP}$ itself costs 372.0~DKK on them against 380.4~DKK
+out of sample), so the $N=5$ solution is fitted to a favourable sample. The in-sample costs are not ordered in $N$,
+since each $N$ solves another sample, and $N=1$ stopped at a gap of 1.8\,\%. The size grows linearly in $N$
+(Table~\ref{tab:q3-solves}), but the solve time does not follow it: 5~s at $N=2$, 846~s at $N=5$, no proof of
+optimality in one hour at $N=10$, and no convergence in 900~s at $N=1$. The time depends mostly on finding a first
+feasible point and on the weak bound of the big-M relaxation (at $N=10$ the bound stayed at its root value for the
+whole hour): without the complete MIP start, no feasible point was found at $N=5$ in 30~minutes nor at $N=10$ in one
+hour. H3 and H5 are confirmed: each additional scenario improves the out-of-sample cost, at a computational cost that
+grows faster than the model.
+
+\subsubsection{Limitations}\label{sec:q3-lim}
+
+The members' responses are read optimistically: indifferent members are assumed to choose the schedule that suits
+the manager, so the reported costs and constraint satisfaction are optimistic, and a pessimistic reading would give
+higher costs. The prices are solved to a 0.5\,\% gap (0.6\,\% at $N=10$), so in-sample differences smaller than the gap
+are not conclusive and the stochastic prices may be slightly suboptimal, which would underestimate the VSS; the VSS
+itself is evaluated exactly at fixed prices. We used $N\le10$ and a single in-sample draw, and the $N=5$ sample turned
+out to be favourable: another draw could change the conclusion at small $N$. Finally, the results hold for one day
+(d1), one level of uncertainty ($\kappa=2$ on $[0.8,1.2]$) and one penalty $\alpha$: the value of the stochastic
+solution should grow with the uncertainty and with $\alpha$, which the recommendation to the manager in
+Section~\ref{sec:q3-risk} has to take into account.
 
 \subsection{Risk-aware pricing: protecting the price properties}
 \label{sec:q3-risk}
