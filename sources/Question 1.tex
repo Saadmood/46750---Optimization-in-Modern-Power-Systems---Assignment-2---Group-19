@@ -345,6 +345,7 @@ The communal balance aggregates the net consumption over all individual consumer
 The centralized community model provides a system where the model can choose the importing and exporting patterns of individual consumers to lower the communal costs. Additionally, it has access to capacity pooling by utilizing the export from one consumer to another which is especially useful if flexibility is low. 
 
 \textbf{Model properties}
+
 So far, the system has established has its model properties summarized in the following:
 \begin{table}[htbp]
     \centering
@@ -365,4 +366,10 @@ So far, the system has established has its model properties summarized in the fo
         Hourly decomposition & Generally not possible \\ \hline
     \end{tabularx}
 \end{table}
-The three models all have linear and affine objective functions and constraints making them all Linear Programs. 
+The three models all have linear and affine objective functions and constraints making them all Linear Programs. Linear equality and inequality constraints define a convex feasible region, and a linear objective function is convex. Therefore the three optimization problems are convex. 
+Each problem contains one operating schedule that satisfies every constraint. Considering a case of no PV generation, load deviation, battery charging or discharging, and only preferred consumption, every appliance constrained is still satisfied in the base case. \textbf{Model R:} Consumers can import the entire electricity demand because there isno contractual import limit. \textbf{Model I:} Consumers can import their entire demand; if the individual limits are exceeded, the exceedance variable provides a penalty but does not limit the consumption. \textbf{Model C:} The community can import its total electricity demand and if the shared limit is exceeded, the community exceedance variable accounts for it similarly to Model I. This feasibility is attributed to the soft constraints which allow the models to consume beyond the capacity limit with a penalty rather than completely limiting them. The models are bounded as the optimizer produces an optimal solution and can not reduce the objective towards negative infinity. 
+Because the LP's are feasible and have finite objective values, strong duality holds: $J^*_{primal} = J^*_{dual}$. This means that the optimal primal and dual objective values are equal. This is important as the dual variable $\lambda  _t$ represents the marginal exonomic cost of suplying an additional unit of net electricity demand in hour \$t\$. 
+R and I do not affect another consumer's constraints or objective function therefore, 16 indeendant optimization propblems can be solved. Under C, the shared electricity balance and shared capacity limit couple the consumers together. 
+The SOC equation links the decisions made in one hour with the available storage in subsequent hours directly influencing it. This means that the optimization cannot occur hour independantly. 
+
+ 
