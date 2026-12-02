@@ -356,7 +356,7 @@ The local cost is summed over all consumers as model seeks to minimize the total
     = \sum_{i\in\mathcal{N}} q_{i,t}
     \label{eq:community_electricity_balance}
 \end{equation}
-The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The difference between the balance equation in model I and C is that the consumer in model I will always have to pay a penalty if the capacity limit has been exceeded irrespective of unused capacity from other consumers however in model C, the community benefits from unused capacity, sharing it with consumers that import outside their capacity limit. This is called electricity sharing. Alongside that, the consumers can directly utilize the exported PV from another . 
+The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The difference between the balance equation in model I and C is that the consumer in model I will always have to pay a penalty if the capacity limit has been exceeded irrespective of unused capacity from other consumers however in model C, the community benefits from unused capacity, sharing it with consumers that import outside their capacity limit. This is called capacity pooling. Alongside that, the consumers can directly utilize the exported PV from another . 
 \textbf{Shared exceedance constraint:}
 \begin{equation}
     e_t \geq P_t^{imp}-\bar{P}_t^{DSO}
@@ -367,7 +367,7 @@ The communal balance aggregates the net consumption over all individual consumer
     P_t^{imp}, P_t^{exp}, e_t \geq 0
     \label{eq:community_nonnegativity}
 \end{equation}
-The centralized community model provides a system where the model can choose the importing and exporting patterns of individual consumers to lower the communal costs. Additionally, it has access to capacity pooling by utilizing the export from one consumer to another which is especially useful if flexibility is low. 
+The centralized community model provides a system where the model can choose the importing and exporting patterns of individual consumers to lower the communal costs. Additionally, it has access to electricity sharing by utilizing the export from one consumer to another which is especially useful if flexibility is low. 
 
 The centralized decision vector is given by:
 \begin{equation}
@@ -379,8 +379,8 @@ The centralized decision vector is given by:
     \label{eq:community_contract_decision_vector}
 \end{equation}
 
-\textbf{Model properties}
-
+\subsubsection{\textbf{Model properties}}
+\label{subsub:model_properties}
 So far, the system has established has its model properties summarized in the following table:
 \begin{table}[H]
     \centering
@@ -405,7 +405,7 @@ The three models all have linear and affine objective functions and constraints 
 
 Each problem contains one operating schedule that satisfies every constraint. Considering a case of no PV generation, load deviation, battery charging or discharging, and only preferred consumption, every appliance constrained is still satisfied in the base case. \textbf{Model R:} Consumers can import the entire electricity demand because there is no contractual import limit. \textbf{Model I:} Consumers can import their entire demand; if the individual limits are exceeded, the exceedance variable provides a penalty but does not limit the consumption. \textbf{Model C:} The community can import its total electricity demand and if the shared limit is exceeded, the community exceedance variable accounts for it similarly to Model I. This feasibility is attributed to the soft constraints which allow the models I and C to consume beyond the capacity limit with a penalty rather than completely limiting them. 
 
-The models are bounded as the optimizer produces an optimal solution and can not reduce the objective towards negative infinity. This is because the physical appliance variables are bounded by their physical bounds and the load deviation is positively penalized. The simultaneous imports and exports in R increase cost by $\tau^{imp} + \tau^{exp}$ for each additional matched unit while in models I and C, the cost increases by at least $a +b$ for each additional unit. Furthermore, the exceedance variable penalized when $\alpha ^{DSO}>a$. These constraints inhibit the model from continuously optimizing towards infinity by inflating the costs or breaking the rules. 
+The models are bounded as the optimizer produces an optimal solution and can not reduce the objective towards negative infinity. This is because the physical appliance variables are bounded by their physical bounds and the load deviation is positively penalized. The simultaneous imports and exports in R increase cost by $\tau^{imp} + \tau^{exp}$ for each additional matched unit while in models I and C, the cost increases by at least $a +b$ for each additional unit. Furthermore, the exceedance variable penalized when $\alpha ^{DSO}>a$. Under these conditions, the objective function is bounded from below.
 
 Because the LP's are feasible and have finite objective values, strong duality holds: $J^*_{primal} = J^*_{dual}$. This means that the optimal primal and dual objective values are equal. This is important as the dual variable $\lambda  _t$ represents the marginal economic cost of supplying an additional unit of net electricity demand in hour $t$. This variable is used as the internal electricity price in the settlement mechanism.
 
@@ -429,4 +429,138 @@ This states the the total costs of model I must be at least equal to or greater 
     J^{\mathcal{C},*} \leq J^{\mathcal{R}}
     \label{eq:community_reference_cost_inequality}
 \end{equation}
-Because model R does not face the same appliance schedules or capacity constraints. 
+Because model R does not face the same tariffs and has no contractual capacity restrictions. 
+
+\subsection{Numerical analysis}
+\label{sub:numerical_analysis}
+\subsubsection{Evaluation metrics}
+\label{subsub:evaluation_metrics}
+The models were evaluated using different methods. 
+\textbf{Community perspective}
+The economic benefit  relative to the reference case is given by:
+\begin{equation}
+    B^{C\mid\mathcal{R}} = J^{\mathcal{R}}-J^C \\
+      B^{I\mid\mathcal{R}} = J^{\mathcal{R}}-J^I
+    \label{eq:economic_benefit_relative_to_reference}
+\end{equation}
+The percentage economic benefit:
+\begin{equation}
+    B_{\%}^{C\mid\mathcal{R}}
+    = \frac{J^{\mathcal{R}}-J^C}
+    {J^{\mathcal{R}}}\times 100\% \\
+     B_{\%}^{I\mid\mathcal{R}}
+    = \frac{J^{\mathcal{R}}-J^I}
+    {J^{\mathcal{R}}}\times 100\%
+    \label{eq:percentage_economic_benefit_relative_to_reference}
+\end{equation}
+This method was used to the determine the improvement upon the reference model. It is compared to the reference model as the reference model provides the default case from where the contracts are then implemented and if the model improves substantially upon the reference model, the improved model would be an attractive model for the consumers and the DSO.
+\textbf{DSO perspective}
+Firstly, the aggregate hourly imports are defined:
+\begin{equation}
+    A_t^{\mathcal{R}}
+    = \sum_i q_{i,t}^{imp,\mathcal{R}}
+    \label{eq:reference_aggregate_import}
+\end{equation}
+\begin{equation}
+    A_t^{\mathcal{I}}
+    = \sum_i q_{i,t}^{imp,\mathcal{I}}
+    \label{eq:individual_aggregate_import}
+\end{equation}
+\begin{equation}
+    A_t^{\mathcal{C}}
+    = P_t^{imp,\mathcal{C}}
+    \label{eq:community_aggregate_import}
+\end{equation}
+The hourly imports are summed for each consumer in model R and I. Model C automatically uses the communal import which is already aggregated for all consumers. The following metrics are defined. 
+\begin{table}[H]
+    \centering
+    \caption{Congestion metrics and their mathematical expressions}
+    \label{tab:congestion_metric_definitions}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|}
+        \hline
+        \textbf{Metric} & \textbf{Mathematical expression} \\ \hline
+        Peak import
+        & $\displaystyle \max_t A_t^X$ \\ \hline
+        Peak hour(s)
+        & $\displaystyle \arg\max_t A_t^X$ \\ \hline
+        Hourly exceedance
+        & $E_t^X=\max(0,A_t^X-\bar{P}_t^{DSO})$ \\ \hline
+        Maximum exceedance
+        & $\displaystyle \max_t E_t^X$ \\ \hline
+        Total exceedance
+        & $\displaystyle \sum_t E_t^X \Delta t$ \\ \hline
+        Congested hours
+        & $\displaystyle \sum_t \mathbf{1}(E_t^X>\epsilon)$ \\ \hline
+    \end{tabularx}
+\end{table}
+
+$\Delta t $ is defined as a change of one hour. \textcolor{red}{$\epsilon$ is the value chosen in place of 0 in the program to account for the negligible rounding differences from being classified as congestion. The economic metrics give insight to the overall costs of the model but does not provide information on the congestion. This is because the model allows for the import during periods of congestion as the constraint is soft and only a penalty is applied. This is why a congestion model is separately accounted for.}
+
+ \subsubsection{Base-case numerical results}
+ \label{subsub:economical_performance}
+ The base case presents the optimal costs of the three models as the following.
+ \begin{table}[H]
+    \centering
+    \caption{Base-case economic costs relative to the reference}
+    \label{tab:base_case_economic_cost_comparison}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|c|c|}
+        \hline
+        \textbf{Model} & \textbf{Cost (DKK/day)}
+        & \textbf{Relative to R} \\ \hline
+        Reference ($\mathcal{R}$)
+        & 398.24 & Benchmark \\ \hline
+        Individual ($\mathcal{I}$)
+        & 480.13 & 20.56\% higher \\ \hline
+        Community ($\mathcal{C}$)
+        & \textbf{372.16} & 6.55\% lower \\ \hline
+    \end{tabularx}
+\end{table}
+The cost breakdown is summarized as the following:
+\begin{table}[H]
+    \centering
+    \caption{Economic cost breakdown for the three models}
+    \label{tab:base_case_cost_breakdown}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|r|r|r|}
+        \hline
+        \textbf{Component (DKK/day)}
+        & \textbf{R} & \textbf{I} & \textbf{C} \\ \hline
+        Energy        & 151.51 & 156.35 & 154.30 \\ \hline
+        Grid tariffs  & 93.88  & 21.85  & 24.70  \\ \hline
+        Penalty       & 0.00   & 42.88  & 0.00   \\ \hline
+        Disutility    & 3.68   & 107.11 & 47.40  \\ \hline
+        PV generation & 149.18 & 151.94 & 145.77 \\ \hline
+        \textbf{Total}
+        & \textbf{398.24}
+        & \textbf{480.13}
+        & \textbf{372.16} \\ \hline
+    \end{tabularx}
+\end{table}
+
+This cost breakdown is displayed in the following figure:
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{figures/02_cost_breakdown.png}
+    \caption{Economic cost composition}
+    \label{fig:q1_economic_cost_composition}
+\end{figure}
+The numerical findings can be summarized in the following table:
+\begin{table}[H]
+    \centering
+    \caption{Economic cost and savings comparison between the three models}
+    \label{tab:economic_cost_savings_comparison}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|r|}
+        \hline
+        \textbf{Comparison} & \textbf{Result (DKK)} \\ \hline
+        Additional cost of I compared with R & 81.89 \\ \hline
+        Economic savings of C compared with R & 26.08 \\ \hline
+        Economic savings of C compared with I & 107.97 \\ \hline
+        Tariff savings of I compared with R & 72.03 \\ \hline
+        Additional disutility in I compared with R & 103.43 \\ \hline
+        Reduction in disutility from I to C & 59.72 \\ \hline
+        Eliminated penalties from I to C & 42.88 \\ \hline
+    \end{tabularx}
+\end{table}
