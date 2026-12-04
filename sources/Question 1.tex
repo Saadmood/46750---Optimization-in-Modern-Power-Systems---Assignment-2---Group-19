@@ -362,7 +362,8 @@ The local cost is summed over all consumers as model seeks to minimize the total
     = \sum_{i\in\mathcal{I}} q_{i,t}
     \label{eq:community_electricity_balance}
 \end{equation}
-The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The difference between the balance equation in model I and C is that the consumer in model I will always have to pay a penalty if the capacity limit has been exceeded irrespective of unused capacity from other consumers however in model C, the community benefits from unused capacity, sharing it with consumers that import outside their capacity limit. This is called capacity pooling. Alongside that, the consumers can directly utilize the exported PV from another . 
+The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The two models differ regarding their method of optimization. Model $\mathcal{I}$ opts for individually optimizing for the consumers taking constraints such as the capacity limit and disutility into consideration. At any moment of capacity exceedance, the consumer will pay a penalty. Model $\mathcal{C}$ utilizes a centralized approach allowing for unused capacity to be shared amongst the community allowing members to utilize capacity that would otherwise remain unused under individual contracts. This is called capacity pooling. Additionally, the model allows for individuals to share their surplus electricity from either the battery or PV generation with others. This is called electricity sharing. Only aggregated net demand is evaluated against the shared cap rather than individual net demand. Under $\mathcal{I}$, unused individual capacity cannot be transferred between members. This is the distinction made between the two models.
+
 \textbf{Shared exceedance constraint:}
 \begin{equation}
     e_t \geq P_t^{imp}-\bar{P}_t^{DSO}
@@ -413,6 +414,36 @@ The three models all have linear and affine objective functions and constraints 
 Each problem contains at least one operating schedule that satisfies every constraint. Considering a case of no PV generation, load deviation, battery charging or discharging, and only preferred consumption, every appliance constrained is still satisfied in the base case. \textbf{Model R:} Consumers can import the entire electricity demand because there is no contractual import limit. \textbf{Model I:} Consumers can import their entire demand; if the individual limits are exceeded, the exceedance variable provides a penalty but does not limit the consumption. \textbf{Model C:} The community can import its total electricity demand and if the shared limit is exceeded, the community exceedance variable accounts for it similarly to Model I. The soft caps preserve feasibility in I and C by allowing imports beyond the contractual capacity limit with a penalty. R has no contractual cap. In the feasible schedule the batteries retain their initial SOC throughout the day. 
 
 The objectives are bounded from below because the physical appliance variables have finite bounds and the load deviation is positively penalized. The simultaneous imports and exports in R increase cost by $\tau^{imp}+\tau^{exp}>0$ for each additional matched unit while in I and C the cost increases by at least $a+b>0$ for each additional matched unit. Furthermore, exceedance is positively penalized when $\alpha^{DSO}>a$. These conditions hold for all tested cases. Under these conditions, the objective function is bounded from below.
+
+Additionally, a useful thing to consider is whether or not it would be beneficial for the model to consider importing and exporting simultaneously. Under $\mathcal{R}$, for $\delta >0$ the transaction produces:
+\begin{equation}
+    \Delta J=\delta(\tau^{imp}+\tau^{exp})>0
+    \label{eq:simultaneous_flow_cost_saving_R}
+\end{equation}
+
+For $\mathcal{I}$ and $\mathcal{C}$, the corresponding saving is at least:
+
+\begin{equation}
+    \Delta J\geq\delta(a+b)>0
+    \label{eq:simultaneous_flow_cost_saving_IC}
+\end{equation}
+
+The inequality is used because reducing imports can also reduce the exceedance penalty.
+
+Consequently, at optimality:
+
+\begin{equation}
+    q_{i,t}^{imp,*}q_{i,t}^{exp,*}=0
+    \label{eq:individual_import_export_exclusivity}
+\end{equation}
+
+\begin{equation}
+    P_t^{imp,*}P_t^{exp,*}=0
+    \label{eq:community_import_export_exclusivity}
+\end{equation}
+
+At least one of the two flows must be zero at each meter in each hour.
+This concludes that importing and exporting always produces a net negative. These are properties of an optimal solution, not an additional constraint imposed. Binary variables are therefore unnecessary to enforce mutual exclusivity under the tested tariff conditions, preserving the LP formulation.
 
 Because the LP's are feasible and have finite objective values, strong duality holds: $J^*_{primal} = J^*_{dual}$. This means that the optimal primal and dual objective values are equal. This is important as the dual variable $\lambda  _t$ represents the marginal economic cost of supplying an additional unit of net electricity demand in hour $t$. This variable is used as the internal electricity price in the settlement mechanism. With the balance written as $P_t^{imp}-P_t^{exp}=\sum_i q_{i,t}$, the price is the marginal cost of increasing the right-hand side by one kWh. At a degenerate optimum the dual price or dispatch may not be unique.
 
@@ -467,6 +498,7 @@ The percentage economic benefit:
 \end{equation}
 Where $X \in \{\mathcal{I}, \mathcal{C}\}$. 
 This method was used to the determine the improvement upon the reference model. It is compared to the reference model as the reference model provides the default case from where the contracts are then implemented. An economic improvement therefore establishes collective attractiveness to consumers, not necessarily congestion improvement or individual rationality. 
+
 \textbf{DSO perspective}
 Firstly, the aggregate hourly imports are defined:
 \begin{equation}
@@ -747,6 +779,41 @@ The results display that as the capacity limit tightens, the community generally
 
 \subsection{Dual settlement and individual rationality}
 \label{sub:dual_settlement_and_individual_rationality}
+The community meter has 3 decision variables: $P_t^{imp}$, exports $P_t^{exp}$ and exceedance $e_t$. The hourly cost is then described as:
+\begin{equation}
+    (p_t+a)P_t^{imp}
+    -(p_t-b)P_t^{exp}
+    +(\alpha^{DSO}-a)e_t
+    \label{eq:community_external_meter_cost}
+\end{equation}
+The relevant constraints are the electricity balance and the shared capacity. The two variables thereby introduced are:
+\begin{itemize}
+    \item $\lambda_t$: multiplier of the electricity balance.
+    \item $\mu_t\geq0$: multiplier of the capacity constraint.
+\end{itemize}
+The Lagrangian is therefore given as:
+\begin{equation}
+    \begin{aligned}
+        \mathcal{L}_t={}&
+        (p_t+a)P_t^{imp}
+        -(p_t-b)P_t^{exp}\\
+        &+(\alpha^{DSO}-a)e_t\\
+        &+\lambda_t\left(\sum_i q_{i,t}
+        -P_t^{imp}+P_t^{exp}\right)\\
+        &+\mu_t\left(P_t^{imp}-e_t-\bar{P}_t^{DSO}\right).
+    \end{aligned}
+    \label{eq:community_lagrangian}
+\end{equation}
+Collecting the coefficients gives:
+\begin{equation}
+    \begin{aligned}
+        P_t^{imp}:&\quad p_t+a-\lambda_t+\mu_t\\
+        P_t^{exp}:&\quad \lambda_t-p_t+b\\
+        e_t:&\quad \alpha^{DSO}-a-\mu_t
+    \end{aligned}
+    \label{eq:community_lagrangian_coefficients}
+\end{equation}
+All three coefficients must be non-negative for the Lagrangian to have a finite minimum over those non-negative variables.
 \subsubsection{Internal electricity prices and settlement}
 \label{subsub:dual_settlement}
 Model $\mathcal{C}$ fixes the dispatch; the manager still has to decide what each member pays. A natural rule is
