@@ -910,3 +910,38 @@ The results display that as the capacity limit tightens, the community generally
 \subsection{Model Validation}
 \label{sub:model_validation}
 
+The goal of model validation is to verify whether the correct mathematical models were implemented with the optimizer. 
+
+\textbf{Objective reconstruction}
+As gurobi provided the optimal cost for $J^\mathcal{C}=372.162434$ DKK, each individual component used in the optimization was likewise computed.
+\begin{equation}
+    \begin{aligned}
+        J_{\mathrm{reconstructed}}^{\mathcal{C}}
+        ={}& C^{energy}+C^{tariff}\\
+        &+C^{penalty}+C^{disutility}+C^{PV}
+    \end{aligned}
+    \label{eq:reconstructed_community_cost}
+\end{equation}
+This means that each decision variable was interdependently computed to ensure firstly that the mathematical constraints were satisfied. Afterwards, the economic cost was reconstructed and compared with the objective returned by the optimizer (gurobi).
+Such tests were reproduced for all models with the results summarized in the following table. 
+\begin{table}[!htbp]
+    \centering
+    \caption{Summary of model validation tests}
+    \label{tab:model_validation_results}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|c|}
+        \hline
+        \textbf{Validation test} & \textbf{Residual or difference} \\ \hline
+        Electricity balance --- $\mathcal{R}$, $\mathcal{I}$ and $\mathcal{C}$ & 0 \\ \hline
+        Appliance constraint violations --- $\mathcal{R}$, $\mathcal{I}$ and $\mathcal{C}$ & 0 \\ \hline
+        Exceedance calculation --- $\mathcal{I}$ and $\mathcal{C}$ & 0 \\ \hline
+        Objective reconstruction --- $\mathcal{C}$ & 0 \\ \hline
+        Settlement accounting & 0 \\ \hline
+        Centralized limit-case comparison & 0 \\ \hline
+    \end{tabularx}
+\end{table}
+The results display satisfactory difference between the manual and results from the optimizer concluding that the optimizer's mathematical model was acceptable. All tests were computed with a tolerance of $\epsilon = 10^{-6}$.
+
+\textbf{Limit-case validation}
+Moreover, limit-case validation was applied where model $\mathcal{R}$ was reconstructed using the centralized community model without the contractual and economic advantage of forming a community. This results in no difference in the aggregated cost. This is a result of the underlying economic problem remaining the same with only the independent consumer problem placed into one optimization model rather than $16$. 
+
