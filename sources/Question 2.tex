@@ -162,6 +162,9 @@ Pure dynamic pricing recovers the centralised welfare of \(\mathcal{C}\) exactly
 
 In the capacity-limit-only case the payments \(x_t q_{i,t}\) are internal transfers and do not appear in the community objective. Consequently many price vectors attain the same optimal cost of 372.162 DKK while producing different budget residuals; the solver may return any of them. This is precisely why the budget-balance constraint is required: without it the manager has no control over how the surplus is distributed.
 
+
+The hard-IR result of 373.782 was obtained at a remaining MIP gap of 0.4333\% (time limit reached). The best bound was 372.162, so the true optimum lies between 372.162 and 373.782.
+
 Figure~\ref{fig:dp-prices} shows the posted prices under the three variants. In the hours where the capacity limit binds (0--16\,h and 23\,h) the prices of pure dynamic pricing coincide with the duals of \(\mathcal{C}\). These prices exceed the import price \(p_t+a\) by up to roughly 4 DKK/kWh, reflecting the congestion rent created by the capacity limit. Under hard individual rationality the prices are lowered in most capped hours (most visibly at 11\,h, from approximately 5.4 to 3.8 DKK/kWh) and raised in the early evening when the community imports nothing. The soft-IR prices (penalty = 10) closely follow the hard-IR prices, confirming that the hard constraints are feasible in the base case.
 
 \begin{figure}[htbp]
