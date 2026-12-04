@@ -28,7 +28,7 @@ Symbol & Description & Unit \\
 \multicolumn{3}{@{}l}{\textbf{Sets and indices}} \\
 $i\in\mathcal I$ & Members (consumers) of the community, $|\mathcal I|=16$ & -- \\
 $\mathcal I^{PV},\ \mathcal I^{B}$ & Members with a PV system, with a battery & -- \\
-$t\in\mathcal T$ & Hours of the day, $|\mathcal T|=24$ & -- \\
+$t\in\mathcal T$ & Hours of the day, $\mathcal T=\{0,\ldots,23\}$ & -- \\
 $s\in\mathcal S$ & Joint scenarios of the members' profiles, $N=|\mathcal S|$ & -- \\
 $X$ & Model: $\mathcal R$ (no contract), $\mathcal I$ (individual contracts), $\mathcal C$ (central dispatch),
       $\mathcal{DP}$ (dynamic pricing), $\mathcal{SDP}^{\cdot}$ (stochastic dynamic pricing) & -- \\[3pt]
@@ -82,7 +82,13 @@ $\lambda_t$ & Dual of the community balance in $\mathcal C$, used as internal pr
 $A^{X}_t$ & Aggregate import under model $X$ & kW \\
 $E^{X}_t$ & Exceedance of the aggregate import over the cap under model $X$ & kW \\
 $B^{X|R}$ & Economic benefit of model $X$ against $\mathcal R$ & DKK \\
-$R^{X|R}_{peak}$ & Peak-import reduction of model $X$ against $\mathcal R$ & \% \\[3pt]
+$R^{X|R}_{peak}$ & Peak-import reduction of model $X$ against $\mathcal R$ & \% \\
+$B_{\%}^{X|\mathcal R}$ & Percentage economic benefit relative to the reference & \% \\
+$S_i^X$ & Matched energy redistribution of member $i$ under model $X$ & kWh \\
+$G_i^X$ & Individual economic benefit under dual settlement relative to alternative $X$ & DKK \\
+$J_i^{\mathcal C,\lambda}$ & Individual economic settlement cost under the centralized dual prices & DKK \\
+$S^\lambda$ & Manager's budget surplus under dual settlement & DKK \\
+$\mu_t$ & Nonnegative multiplier of the shared import-cap constraint & DKK/kWh \\[3pt]
 
 % ---------------------------------------------------------------------------------------------------------------------
 \multicolumn{3}{@{}l}{\textbf{Dynamic pricing (Question 2)}} \\
