@@ -1,0 +1,134 @@
+% =====================================================================================================================
+% Nomenclature (replaces the [TODO] block). Requires in the preamble: \usepackage{longtable,booktabs,amsmath,amssymb}
+% Harmonised with Question 1, Q2_dynamic_pricing.tex and Q3_stochastic_pricing.tex: members i in \mathcal I
+% (Q1 currently writes \mathcal N), meter flows P^{imp}, P^{exp}, day-ahead price p_t, PV output g and its cost c^{PV}
+% (Q1 writes c^G), load \ell, deviation bound \Delta^{\ell} (Q1 writes \Delta), initial state of charge S^{init}
+% (Q1 writes S^{initial}).
+% =====================================================================================================================
+\addcontentsline{toc}{section}{Nomenclature}
+
+The models use an hourly resolution ($\Delta t=1$~h), so a power in kW and the energy of one hour in kWh have the same
+value. Costs are per day.
+
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{0pt}
+{\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}p{0.17\textwidth}p{0.62\textwidth}p{0.15\textwidth}@{}}
+\toprule
+Symbol & Description & Unit \\
+\midrule
+\endfirsthead
+\toprule
+Symbol & Description & Unit \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+% ---------------------------------------------------------------------------------------------------------------------
+\multicolumn{3}{@{}l}{\textbf{Sets and indices}} \\
+$i\in\mathcal I$ & Members (consumers) of the community, $|\mathcal I|=16$ & -- \\
+$\mathcal I^{PV},\ \mathcal I^{B}$ & Members with a PV system, with a battery & -- \\
+$t\in\mathcal T$ & Hours of the day, $|\mathcal T|=24$ & -- \\
+$s\in\mathcal S$ & Joint scenarios of the members' profiles, $N=|\mathcal S|$ & -- \\
+$X$ & Model: $\mathcal R$ (no contract), $\mathcal I$ (individual contracts), $\mathcal C$ (central dispatch),
+      $\mathcal{DP}$ (dynamic pricing), $\mathcal{SDP}^{\cdot}$ (stochastic dynamic pricing) & -- \\[3pt]
+
+% ---------------------------------------------------------------------------------------------------------------------
+\multicolumn{3}{@{}l}{\textbf{Parameters: members}} \\
+$\ell^{ref}_{i,t}$ & Reference (preferred) load of member $i$ & kWh \\
+$\underline{\ell}_{i,t},\ \overline{\ell}_{i,t}$ & Lower and upper bound on the load & kWh \\
+$\Delta^{\ell}$ & Maximum hourly deviation from the reference load (1~kWh) & kWh \\
+$L^{max}$ & Maximum hourly load (3~kWh) & kWh \\
+$E^{min}_i$ & Minimum daily energy of member $i$ & kWh \\
+$c^{L}_i$ & Disutility slope of member $i$ (0.25, 0.5, 1, 2 for classes C1--C4) & DKK/kWh \\
+$c^{PV}$ & Marginal cost of PV generation (1.41) & DKK/kWh \\
+$\overline g_{i,t}$ & Available PV generation & kWh \\
+$\overline P^{ch}_i,\ \overline P^{dis}_i$ & Maximum charging and discharging power of the battery (0.75) & kW \\
+$\overline S_i,\ S^{init}_i$ & Battery capacity (2) and initial state of charge (1) & kWh \\
+$\eta^{ch}_i,\ \eta^{dis}_i$ & Charging and discharging efficiency (0.95) & -- \\[3pt]
+
+% ---------------------------------------------------------------------------------------------------------------------
+\multicolumn{3}{@{}l}{\textbf{Parameters: grid and contract}} \\
+$p_t$ & Day-ahead energy price & DKK/kWh \\
+$\tau^{imp},\ \tau^{exp}$ & Import and export grid tariffs (0.50, 0.40) & DKK/kWh \\
+$\beta^{DSO}$ & Discount on the grid tariffs under a contract (base 0.75) & -- \\
+$a,\ b$ & Discounted import and export tariffs, $a=(1-\beta^{DSO})\tau^{imp}$, $b=(1-\beta^{DSO})\tau^{exp}$ & DKK/kWh \\
+$\alpha^{DSO}$ & Penalty per kWh imported above the cap (base 10); written $\alpha$ in Question~3 & DKK/kWh \\
+$\overline P^{DSO}_t$ & Cap on the import at the connection point (base 9.39) & kW \\
+$\kappa_i$ & Share of the cap given to member $i$ under $\mathcal I$, $\sum_i\kappa_i=1$ & -- \\
+$\overline P^{DSO}_{i,t}$ & Individual cap, $\kappa_i\overline P^{DSO}_t$ & kW \\
+$\epsilon^{tol}$ & Tolerance for counting an hour as congested ($10^{-4}$) & kW \\[3pt]
+
+% ---------------------------------------------------------------------------------------------------------------------
+\multicolumn{3}{@{}l}{\textbf{Variables: dispatch (Questions 1--3; index $s$ added in Question 3)}} \\
+$\ell_{i,t}$ & Load of member $i$ & kWh \\
+$d_{i,t}$ & Absolute deviation from the reference load, $|\ell_{i,t}-\ell^{ref}_{i,t}|$ & kWh \\
+$d^{+}_{i,t},\ d^{-}_{i,t}$ & Upward and downward deviation (Questions 2--3), $d_{i,t}=d^{+}_{i,t}+d^{-}_{i,t}$ & kWh \\
+$g_{i,t}$ & PV generation used & kWh \\
+$p^{ch}_{i,t},\ p^{dis}_{i,t}$ & Battery charging and discharging power & kW \\
+$S_{i,t}$ & Battery state of charge at the end of hour $t$ & kWh \\
+$q_{i,t}$ & Net consumption, $\ell_{i,t}+p^{ch}_{i,t}-g_{i,t}-p^{dis}_{i,t}$ & kWh \\
+$q^{imp}_{i,t},\ q^{exp}_{i,t}$ & Gross import and export of member $i$ & kWh \\
+$e_{i,t}$ & Exceedance of the individual cap (model $\mathcal I$) & kWh \\
+$P^{imp}_t,\ P^{exp}_t$ & Import and export of the community at the connection point & kWh \\
+$e_t$ & Exceedance of the community cap & kWh \\
+$\mathbf x_i$ & Appliance decisions of member $i$ (Question 1) & -- \\[3pt]
+
+% ---------------------------------------------------------------------------------------------------------------------
+\multicolumn{3}{@{}l}{\textbf{Costs and metrics (Question 1)}} \\
+$F_i(\mathbf x_i)$ & Local cost of member $i$ (disutility and PV cost) & DKK \\
+$J^{X}_i,\ J^{X}$ & Cost of member $i$ and of the community under model $X$ & DKK \\
+$\lambda_t$ & Dual of the community balance in $\mathcal C$, used as internal price & DKK/kWh \\
+$A^{X}_t$ & Aggregate import under model $X$ & kW \\
+$E^{X}_t$ & Exceedance of the aggregate import over the cap under model $X$ & kW \\
+$B^{X|R}$ & Economic benefit of model $X$ against $\mathcal R$ & DKK \\
+$R^{X|R}_{peak}$ & Peak-import reduction of model $X$ against $\mathcal R$ & \% \\[3pt]
+
+% ---------------------------------------------------------------------------------------------------------------------
+\multicolumn{3}{@{}l}{\textbf{Dynamic pricing (Question 2)}} \\
+$x_t$ & Internal price posted by the manager, the same for all members ($0\le x_t\le15$) & DKK/kWh \\
+$x_{i,t}$ & Member-specific price (price discrimination variant) & DKK/kWh \\
+$\mathbf y_i$ & Decisions of member $i$: import, export, load, deviations, PV, battery & -- \\
+$\mathbf c_i(\boldsymbol x)$, $A_i$, $\mathbf b_i$, $G_i$, $\mathbf h_i$ & Cost vector and constraint data of member $i$'s
+      problem in compact form & -- \\
+$\boldsymbol\lambda_i$, $\boldsymbol\mu_i$, $\boldsymbol\nu_i$ & Multipliers of member $i$'s problem, $\boldsymbol\lambda_i=(\boldsymbol\mu_i,\boldsymbol\nu_i)$:
+      equality and inequality constraints & DKK/kWh \\
+$\mathbf z_i$ & Binaries of the big-M linearisation of member $i$'s complementarity conditions & -- \\
+$M^{p},\ M^{d}$ & Primal and dual big-M constants of the complementarity conditions & kWh, DKK/kWh \\
+$z^{m}_t,\ z^{e}_t$ & Binaries of the exact community meter: import (1) or export (0), cap exceeded (1) & -- \\
+$M$ & Big-M constant of the exact meter & kWh \\
+$f_i(\boldsymbol x)$ & Cost of member $i$ under the posted prices (payment, disutility and PV cost) & DKK \\
+$D_i(\boldsymbol\lambda_i)$ & Dual objective of member $i$'s problem (strong-duality linearisation of $f_i$) & DKK \\
+$C^{I}_i$ & Cost of member $i$ under its individual contract, benchmark of individual rationality & DKK \\
+$C^{DSO}$ & Cost paid by the manager to the DSO & DKK \\
+$\sigma_i$ & IR violation of member $i$ (soft IR) & DKK \\
+$\gamma$ & Penalty per DKK of IR violation (soft IR, 10); per DKK missing in $\mathcal{SDP}^{pen}$ & DKK/DKK \\[3pt]
+
+% ---------------------------------------------------------------------------------------------------------------------
+\multicolumn{3}{@{}l}{\textbf{Uncertainty and stochastic pricing (Question 3)}} \\
+$\theta_{is}$ & Scale factor of member $i$'s profile in scenario $s$, in $[0.8,1.2]$ & -- \\
+$\kappa$ & Concentration of the scaled Beta law of $\theta$ (2: uniform) & -- \\
+$\rho_t,\ \rho^{\theta}_t$ & Reference capacity factor of the load profile in hour $t$, and its power $\theta$
+      (the scaled profile is $L^{max}\rho_t^{\theta}$) & -- \\
+$\pi_s$ & Probability of scenario $s$, $1/N$ & -- \\
+$\mathbf y_{is},\ \boldsymbol\lambda_{is},\ \mathbf z_{is}$ & Decisions, multipliers and binaries of member $i$ in
+      scenario $s$ & -- \\
+$P^{imp}_{ts},\ P^{exp}_{ts},\ e_{ts}$ & Community import, export and exceedance in scenario $s$ & kWh \\
+$z^{m}_{ts},\ z^{e}_{ts}$ & Binaries of the exact meter in scenario $s$ & -- \\
+$f_{is}(\boldsymbol x),\ D_{is}$ & Cost of member $i$ in scenario $s$ and its dual objective & DKK \\
+$C^{I}_{is}$ & Cost of member $i$ under its individual contract in scenario $s$ & DKK \\
+$C^{DSO}_s$ & Cost paid to the DSO in scenario $s$ & DKK \\
+$C_s$ & Community cost in scenario $s$ (DSO cost, disutility, PV cost) & DKK \\
+$B_s$ & Budget surplus of the manager in scenario $s$ (payments minus $C^{DSO}_s$) & DKK \\
+$V_{is}$ & Optimal cost of member $i$ at fixed prices in scenario $s$ (evaluation) & DKK \\
+$\delta^{ev}$ & Numerical tolerance on a member's cost in the evaluation & DKK \\
+$\mathrm{VSS}$ & Value of the stochastic solution, out of sample & DKK/day \\
+$\Delta_s$ & Money missing in scenario $s$: members' IR losses plus the manager's deficit & DKK \\
+$w$ & Weight of the CVaR in the objective of $\mathcal{SDP}^{CVaR}$ & -- \\
+$\zeta,\ u_s$ & Value-at-risk and excess over it (CVaR linearisation) & DKK \\
+$\sigma_{is},\ \sigma^{B}_s$ & IR loss of member $i$ and deficit in scenario $s$ (linearisation of $\Delta_s$) & DKK \\
+$v_s$ & 1 if scenario $s$ may violate the protected properties (chance constraint) & -- \\
+$\varepsilon$ & Allowed probability of violation & -- \\
+$\delta$ & Bound on the CVaR of the money missing in $\mathcal{SDP}^{CVaR\text{-}c}$ & DKK \\
+$\beta^{sc}$ & Confidence parameter of the scenario approach ($1-\beta^{sc}=95\,\%$) & -- \\
+\end{longtable}}

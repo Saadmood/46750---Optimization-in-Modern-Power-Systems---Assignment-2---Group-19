@@ -1,50 +1,147 @@
 \subsection{Dynamic pricing model \(\mathcal{DP}\)}
 
-The community manager posts uniform hourly prices \(x_t\) and anticipates each member’s best response. The optimistic single-level reformulation is obtained by replacing every member’s lower-level LP by its KKT conditions and selecting, among the resulting best-response sets, the dispatch that maximises social welfare.
+The community manager posts uniform hourly prices \(x_t\) and anticipates each member’s best response. The problem is a bilevel program. We obtain an optimistic single-level mixed-integer linear program by replacing every member’s lower-level LP by its KKT conditions and selecting, among the resulting best-response sets, the dispatch that maximises social welfare (minimises community cost).
 
-\paragraph{Member's problem (lower level).}
-Given prices \(x_t\), member \(i\) solves
-\begin{align*}
-\min_{q_i,d_i^\pm,pv_i,\dots}\quad
-&\sum_t x_t(q_i^{\text{imp}}-q_i^{\text{exp}})
-+c_i^L(d_i^++d_i^-)
-+c_i^{\text{PV}}pv_{i,t}\\
+\subsubsection{Member’s problem (lower level)}
+Given prices \(\mathbf{x}=(x_t)_{t\in\mathcal{T}}\), member \(i\) solves
+\begin{align}
+\min\quad
+&\sum_{t\in\mathcal{T}}\Bigl[
+x_t\bigl(q_{i,t}^{\mathrm{imp}}-q_{i,t}^{\mathrm{exp}}\bigr)
++c_i^L(d_{i,t}^++d_{i,t}^-)
++c_i^{\mathrm{PV}}g_{i,t}
+\Bigr]
+\label{eq:dp-lower-obj}\\
 \text{s.t.}\quad
-&q_i^{\text{imp}}-q_i^{\text{exp}}+pv_i-l_i-ch_i+dis_i=0,\\
-&l_i-l_i^{\text{ref}}=d_i^+-d_i^-,\\
-&\underline{l}_{i,t}\le l_i\le\overline{l}_{i,t},\quad
-\sum_t l_i\ge E_i^{\min},\\
-&0\le pv_i\le\overline{pv}_{i,t},
-\quad\text{battery dynamics and bounds (if present)}.
-\end{align*}
+&q_{i,t}^{\mathrm{imp}}-q_{i,t}^{\mathrm{exp}}
+=\ell_{i,t}+p_{i,t}^{\mathrm{ch}}-g_{i,t}-p_{i,t}^{\mathrm{dis}},
+\label{eq:dp-balance}\\
+&\ell_{i,t}-\ell_{i,t}^{\mathrm{ref}}=d_{i,t}^+-d_{i,t}^-,
+\label{eq:dp-dev}\\
+&\underline{\ell}_{i,t}\le\ell_{i,t}\le\overline{\ell}_{i,t},
+\quad\sum_{t\in\mathcal{T}}\ell_{i,t}\ge E_i^{\min},
+\label{eq:dp-load}\\
+&0\le g_{i,t}\le\overline{g}_{i,t},
+\label{eq:dp-pv}\\
+&\text{battery dynamics and bounds (if present)},
+\label{eq:dp-batt}\\
+&q_{i,t}^{\mathrm{imp}},q_{i,t}^{\mathrm{exp}},d_{i,t}^+,d_{i,t}^-\ge0.
+\label{eq:dp-lower}
+\end{align}
 
-\paragraph{Manager’s problem (upper level).}
-\begin{align*}
-\min_{x,q,G^{\text{imp}},G^{\text{exp}},\dots}\quad
-&\sum_t\bigl[\lambda_t(G_t^{\text{imp}}-G_t^{\text{exp}})
-+a(G_t^{\text{imp}}-e_t)+bG_t^{\text{exp}}+\alpha^{DSO}e_t\bigr]\\
-&+\sum_i\sum_t\bigl[c_i^L(d_i^++d_i^-)+c_i^{\text{PV}}pv_{i,t}\bigr]\\
+\subsubsection{KKT conditions}
+Stationarity (one equation per primal variable):
+\begin{align}
+x_t-\mu_{i,t}^{\mathrm{bal}}+\pi_{i,t}^{\mathrm{imp}}&=0
+&&\text{(import)},
+\label{eq:dp-kkt-imp}\\
+-x_t+\mu_{i,t}^{\mathrm{bal}}+\pi_{i,t}^{\mathrm{exp}}&=0
+&&\text{(export)},
+\label{eq:dp-kkt-exp}\\
+\mu_{i,t}^{\mathrm{bal}}+\mu_{i,t}^{\mathrm{dev}}
+-\pi_{i,t}^{\ell,\mathrm{lo}}+\pi_{i,t}^{\ell,\mathrm{up}}
+-\nu_i^{\mathrm{daily}}&=0
+&&\text{(load)},
+\label{eq:dp-kkt-load}\\
+c_i^L-\mu_{i,t}^{\mathrm{dev}}+\pi_{i,t}^{d^+}&=0
+&&\text{(\(d^+\))},
+\label{eq:dp-kkt-dpos}\\
+c_i^L+\mu_{i,t}^{\mathrm{dev}}+\pi_{i,t}^{d^-}&=0
+&&\text{(\(d^-\))},
+\label{eq:dp-kkt-dneg}\\
+c_i^{\mathrm{PV}}-\mu_{i,t}^{\mathrm{bal}}
+-\pi_{i,t}^{g,\mathrm{lo}}+\pi_{i,t}^{g,\mathrm{up}}&=0
+&&\text{(PV)},
+\label{eq:dp-kkt-pv}\\
+-\mu_{i,t}^{\mathrm{bal}}+\eta_i^{\mathrm{ch}}\mu_{i,t}^{\mathrm{soc}}
++\pi_{i,t}^{\mathrm{ch}}&=0
+&&\text{(charge)},
+\label{eq:dp-kkt-ch}\\
+\mu_{i,t}^{\mathrm{bal}}-\frac{1}{\eta_i^{\mathrm{dis}}}\mu_{i,t}^{\mathrm{soc}}
++\pi_{i,t}^{\mathrm{dis}}&=0
+&&\text{(discharge)},
+\label{eq:dp-kkt-dis}\\
+-\mu_{i,t}^{\mathrm{soc}}+\mu_{i,t+1}^{\mathrm{soc}}
+-\pi_{i,t}^{S,\mathrm{lo}}+\pi_{i,t}^{S,\mathrm{up}}&=0
+&&\text{(SoC, \(t<23\))},
+\label{eq:dp-kkt-soc}\\
+-\mu_{i,23}^{\mathrm{soc}}-\omega_i
+-\pi_{i,23}^{S,\mathrm{lo}}+\pi_{i,23}^{S,\mathrm{up}}&=0
+&&\text{(SoC, \(t=23\))}.
+\label{eq:dp-kkt}
+\end{align}
+Dual feasibility: all inequality multipliers \(\pi,\nu\ge0\).  
+Complementarity (big-M linearisation with \(M=500\)):
+\begin{align}
+\pi&\le Mz,
+\label{eq:dp-comp1}\\
+\text{slack}&\le M(1-z),
+\label{eq:dp-comp2}\\
+z&\in\{0,1\}
+\label{eq:dp-comp}
+\end{align}
+for every inequality constraint.
+
+Strong duality (linearises the payment):
+\begin{equation}
+\text{member cost}_i
+=D_i(\boldsymbol{\lambda}_i)
+=\text{dual objective}.
+\label{eq:dp-sd}
+\end{equation}
+
+\subsubsection{Manager’s problem and exact meter}
+\begin{align}
+\min\quad
+&\sum_{t\in\mathcal{T}}\Bigl[
+p_t\bigl(P_t^{\mathrm{imp}}-P_t^{\mathrm{exp}}\bigr)
++a\bigl(P_t^{\mathrm{imp}}-e_t\bigr)
++bP_t^{\mathrm{exp}}
++\alpha^{\mathrm{DSO}}e_t
+\Bigr]
+\notag\\
+&+\sum_{i\in\mathcal{I}}\sum_{t\in\mathcal{T}}
+\bigl[c_i^L(d_{i,t}^++d_{i,t}^-)+c_i^{\mathrm{PV}}g_{i,t}\bigr]
+\label{eq:dp-upper}\\
 \text{s.t.}\quad
-&G_t=G_t^{\text{imp}}-G_t^{\text{exp}}=\sum_i(q_{i,t}^{\text{imp}}-q_{i,t}^{\text{exp}}),\\
-&e_t\ge G_t^{\text{imp}}-\bar{P}_t^{DSO},\\
-&\text{KKT conditions of every member (stationarity, primal/dual feasibility, complementarities)}.
-\end{align*}
-Complementarities are linearised with big-M (or SOS1). Budget balance and individual rationality are added as
-\begin{align*}
-\sum_{i,t}x_t(q_{i,t}^{\text{imp}}-q_{i,t}^{\text{exp}})
-&=\text{external cost},\\
-\text{payment}_i+\text{disutility}_i+\text{PV cost}_i
-&\le\text{cost}_i^{\mathcal{I}}.
-\end{align*}
-When the combination of uniform prices, budget balance and hard individual rationality is infeasible, we either (i) penalise IR slacks or (ii) allow differentiated prices \(x_{i,t}\).
+&P_t^{\mathrm{imp}}-P_t^{\mathrm{exp}}
+=\sum_{i\in\mathcal{I}}\bigl(q_{i,t}^{\mathrm{imp}}-q_{i,t}^{\mathrm{exp}}\bigr),
+\label{eq:dp-meter-bal}\\
+&P_t^{\mathrm{imp}}\le Mz_t^m,\qquad
+P_t^{\mathrm{exp}}\le M(1-z_t^m),
+\label{eq:dp-meter-excl}\\
+&e_t\ge P_t^{\mathrm{imp}}-\bar{P}_t^{\mathrm{DSO}},
+\label{eq:dp-meter-ex1}\\
+&e_t\le P_t^{\mathrm{imp}}-\bar{P}_t^{\mathrm{DSO}}+M(1-z_t^e),
+\label{eq:dp-meter-ex2}\\
+&e_t\le Mz_t^e,\qquad e_t\ge0,
+\label{eq:dp-meter}\\
+&\text{KKT conditions of every member},
+\notag\\
+&0\le x_t\le15.
+\notag
+\end{align}
+The binaries \(z_t^m\) and \(z_t^e\) prevent simultaneous import/export and force the exceedance to be exact.
 
-\paragraph{Solution concept.}
-We adopt the optimistic selection: among all best responses consistent with the KKT system the manager chooses the one that minimises social welfare. This recovers the centralised dispatch of \(\mathcal{C}\) when only the capacity limit is imposed.
+\subsubsection{Budget balance and individual rationality}
+\begin{align}
+\sum_{i\in\mathcal{I}}D_i(\boldsymbol{\lambda}_i)
+-\sum_{i,t}\bigl[c_i^L(d_{i,t}^++d_{i,t}^-)+c_i^{\mathrm{PV}}g_{i,t}\bigr]
+&=C^{\mathrm{DSO}},
+\label{eq:dp-bb}\\
+D_i(\boldsymbol{\lambda}_i)
+&\le C_i^{\mathcal{I}}
+\qquad\forall i\in\mathcal{I}.
+\label{eq:dp-ir}
+\end{align}
+Soft IR replaces~\eqref{eq:dp-ir} by \(D_i\le C_i^{\mathcal{I}}+\sigma_i\) and adds \(\gamma\sum\sigma_i\) (\(\gamma=10\)) to the objective.
+
+All variants are MILPs with 3\,904 binary variables, solved at MIPGap \(10^{-4}\). The optimistic selection recovers the centralised dispatch of \(\mathcal{C}\) when only the capacity limit is imposed.
 
 \subsection{Numerical results}
 
 \subsubsection{Three-step protocol}
-Table~\ref{tab:three-step} summarises the mandatory sequence: capacity limit only, budget balance added, then soft individual rationality added. Hard individual rationality together with budget balance and uniform prices is infeasible.
+Table~\ref{tab:three-step} summarises the mandatory sequence: capacity limit only, budget balance added, then hard individual rationality added. Soft individual rationality is reported separately as a sensitivity study.
 
 \begin{table}[htbp]
 \centering
@@ -54,95 +151,486 @@ Table~\ref{tab:three-step} summarises the mandatory sequence: capacity limit onl
 \toprule
 Variant & Objective & Loss vs.\ $\mathcal{C}$ \\
 \midrule
-$\mathcal{C}$ / $\mathcal{DP}$ (cap only) & 372.16 & 0 \\
-$\mathcal{DP}$ + budget balance & 373.36 & +1.19 \\
-$\mathcal{DP}$ + BB + soft IR & 376.18 & +4.02 \\
+$\mathcal{C}$ / $\mathcal{DP}$ (cap only) & 372.162 & 0 \\
+$\mathcal{DP}$ + budget balance & 372.184 & +0.022 \\
+$\mathcal{DP}$ + BB + hard IR & 373.782 & +1.620 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsubsection{Impact on individual members}
-Tables~\ref{tab:members-dp} and~\ref{tab:members-bb} compare each member’s cost under the posted prices with the cost the same member obtains under model $\mathcal{I}$. Negative differences indicate a gain.
+Pure dynamic pricing recovers the centralised welfare of \(\mathcal{C}\) exactly. Adding budget balance costs only 0.022 DKK. Enforcing hard individual rationality raises the community cost by an additional 1.6 DKK, which remains modest.
 
-\begin{table}[htbp]
+Figure~\ref{fig:dp-prices} shows the posted prices under the three variants. In the hours where the capacity limit binds (0--16\,h and 23\,h) the prices of pure dynamic pricing coincide with the duals of \(\mathcal{C}\). These prices exceed the import price \(p_t+a\) by up to roughly 4 DKK/kWh, reflecting the congestion rent created by the capacity limit. Under hard individual rationality the prices are lowered in most capped hours (most visibly at 11\,h, from approximately 5.4 to 3.8 DKK/kWh) and raised in the early evening when the community imports nothing. The soft-IR prices (penalty = 10) closely follow the hard-IR prices, confirming that the hard constraints are feasible in the base case.
+
+\begin{figure}[htbp]
 \centering
-\caption{Per-member costs under $\mathcal{DP}$ (cap only).}
+\includegraphics[width=0.85\textwidth]{figures/G1_posted_prices_vs_duals.png}
+\caption{Posted prices \(x_t\) under pure dynamic pricing, budget balance, and budget balance with hard (and soft) individual rationality, compared with the duals of the community balance in \(\mathcal{C}\), the day-ahead price \(p_t\) and \(p_t\pm\) the discounted tariffs. Shaded: hours in which the capacity limit binds in \(\mathcal{C}\).}
+\label{fig:dp-prices}
+\end{figure}
+
+The weaker price signal at 11\,h under hard individual rationality lets the community exceed the capacity limit by 0.21\,kWh (peak 9.60\,kW), as shown in Figure~\ref{fig:dp-imports}. All other variants respect the limit exactly and keep the same peak of 9.39\,kW. The small exceedance under hard IR raises the DSO bill, which is partly offset by lower disutility and less PV curtailment, producing the net 1.6 DKK increase reported in Table~\ref{tab:three-step}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/G2_import_vs_cap.png}
+\caption{Aggregate import at the connection point under each pricing variant, compared with the capacity limit \(\bar{P}_t^{\mathrm{DSO}}\). Only the hard- and soft-IR variants produce a small exceedance.}
+\label{fig:dp-imports}
+\end{figure}
+
+\subsubsection{Impact on individual members}
+Tables~\ref{tab:members-dp}--\ref{tab:members-bb-ir} compare each member’s cost under the posted prices with the cost the same member obtains under model \(\mathcal{I}\). Negative differences indicate a gain.
+
+\begin{table}[!htbp]
+\centering
+\caption{Per-member costs under dynamic pricing (capacity limit only) versus model \(\mathcal{I}\).}
 \label{tab:members-dp}
 \begin{tabular}{lrrr}
 \toprule
-Member & Total cost & Alone $\mathcal{I}$ & Difference \\
+Member & Total cost & Alone \(\mathcal{I}\) & Difference \\
 \midrule
-C1      & 37.10 & 31.71 & +5.40 \\
-C1\_PV  & -0.02 & 24.55 & -24.57 \\
-C1\_B   & 19.08 & 21.68 & -2.59 \\
-C1\_PVB & -18.93 & 22.47 & -41.40 \\
-C2      & 40.10 & 34.40 & +5.71 \\
-C2\_PV  & 2.09 & 26.02 & -23.93 \\
-C2\_B   & 22.08 & 24.10 & -2.01 \\
-C2\_PVB & -15.04 & 23.20 & -38.24 \\
-C3      & 45.10 & 39.71 & +5.39 \\
-C3\_PV  & 7.38 & 29.22 & -21.83 \\
-C3\_B   & 27.08 & 28.27 & -1.19 \\
-C3\_PVB & -10.93 & 24.66 & -35.59 \\
-C4      & 45.10 & 50.35 & -5.24 \\
-C4\_PV  & 7.09 & 35.60 & -28.51 \\
-C4\_B   & 27.08 & 36.61 & -9.53 \\
-C4\_PVB & -10.93 & 27.59 & -38.52 \\
+C1      & 40.35 & 31.71 &  8.65 \\
+C1\_PV  & 19.30 & 24.55 & -5.24 \\
+C1\_B   & 33.03 & 21.68 & 11.35 \\
+C1\_PVB & 11.98 & 22.47 &-10.50 \\
+C2      & 43.37 & 34.40 &  8.97 \\
+C2\_PV  & 22.32 & 26.02 & -3.70 \\
+C2\_B   & 36.04 & 24.10 & 11.94 \\
+C2\_PVB & 14.99 & 23.20 & -8.21 \\
+C3      & 48.37 & 39.71 &  8.65 \\
+C3\_PV  & 27.32 & 29.22 & -1.90 \\
+C3\_B   & 41.04 & 28.27 & 12.77 \\
+C3\_PVB & 19.99 & 24.66 & -4.68 \\
+C4      & 50.37 & 50.35 &  0.02 \\
+C4\_PV  & 29.32 & 35.60 & -6.29 \\
+C4\_B   & 43.04 & 36.61 &  6.43 \\
+C4\_PVB & 21.99 & 27.59 & -5.60 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
-\caption{Per-member costs under $\mathcal{DP}$ + budget balance.}
+\caption{Per-member costs under dynamic pricing with budget balance versus model \(\mathcal{I}\).}
 \label{tab:members-bb}
 \begin{tabular}{lrrr}
 \toprule
-Member & Total cost & Alone $\mathcal{I}$ & Difference \\
+Member & Total cost & Alone \(\mathcal{I}\) & Difference \\
 \midrule
-C1      & 38.80 & 31.71 & +7.10 \\
-C1\_PV  & -6.57 & 24.55 & -31.12 \\
-C1\_B   & 25.24 & 21.68 & +3.56 \\
-C1\_PVB & -20.73 & 22.47 & -43.20 \\
-C2      & 41.82 & 34.40 & +7.42 \\
-C2\_PV  & -2.88 & 26.02 & -28.90 \\
-C2\_B   & 28.25 & 24.10 & +4.15 \\
-C2\_PVB & -17.12 & 23.20 & -40.33 \\
-C3      & 46.82 & 39.71 & +7.10 \\
-C3\_PV  & 1.44 & 29.22 & -27.77 \\
-C3\_B   & 33.25 & 28.27 & +4.98 \\
-C3\_PVB & -12.12 & 24.66 & -36.79 \\
-C4      & 47.41 & 50.35 & -2.94 \\
-C4\_PV  & 2.58 & 35.60 & -33.02 \\
-C4\_B   & 33.84 & 36.61 & -2.77 \\
-C4\_PVB & -12.13 & 27.59 & -39.71 \\
+C1      & 40.35 & 31.71 &  8.65 \\
+C1\_PV  & 12.11 & 24.55 &-12.43 \\
+C1\_B   & 23.89 & 21.68 &  2.21 \\
+C1\_PVB & -4.35 & 22.47 &-26.82 \\
+C2      & 43.37 & 34.40 &  8.97 \\
+C2\_PV  & 15.12 & 26.02 &-10.90 \\
+C2\_B   & 26.90 & 24.10 &  2.80 \\
+C2\_PVB & -1.34 & 23.20 &-24.54 \\
+C3      & 48.37 & 39.71 &  8.65 \\
+C3\_PV  & 20.12 & 29.22 & -9.09 \\
+C3\_B   & 31.90 & 28.27 &  3.63 \\
+C3\_PVB &  3.66 & 24.66 &-21.00 \\
+C4      & 50.37 & 50.35 &  0.02 \\
+C4\_PV  & 22.12 & 35.60 &-13.48 \\
+C4\_B   & 33.90 & 36.61 & -2.71 \\
+C4\_PVB &  5.66 & 27.59 &-21.92 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-PV and battery owners capture the large majority of the gains. Pure-load members (especially C1–C3) are the ones that would require compensation for individual rationality to hold under a uniform price.
+\begin{table}[htbp]
+\centering
+\caption{Per-member costs under dynamic pricing with budget balance and hard individual rationality versus model \(\mathcal{I}\).}
+\label{tab:members-bb-ir}
+\begin{tabular}{lrrr}
+\toprule
+Member & Total cost & Alone \(\mathcal{I}\) & Difference \\
+\midrule
+C1      & 31.40 & 31.71 &  -0.31 \\
+C1\_PV  & 16.58 & 24.55 &  -7.97 \\
+C1\_B   & 20.22 & 21.68 &  -1.46 \\
+C1\_PVB &  5.39 & 22.47 & -17.08 \\
+C2      & 34.40 & 34.40 &   0.00 \\
+C2\_PV  & 19.58 & 26.02 &  -6.45 \\
+C2\_B   & 23.22 & 24.10 &  -0.88 \\
+C2\_PVB &  8.39 & 23.20 & -14.81 \\
+C3      & 39.40 & 39.71 &  -0.32 \\
+C3\_PV  & 24.58 & 29.22 &  -4.64 \\
+C3\_B   & 28.22 & 28.27 &  -0.06 \\
+C3\_PVB & 13.39 & 24.66 & -11.27 \\
+C4      & 40.26 & 50.35 & -10.09 \\
+C4\_PV  & 25.44 & 35.60 & -10.16 \\
+C4\_B   & 29.08 & 36.61 &  -7.53 \\
+C4\_PVB & 14.26 & 27.59 & -13.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsubsection{Sensitivity to the tariff discount}
-Table~\ref{tab:beta} reports social welfare under soft IR + budget balance for different values of the tariff discount ratio $\beta$.
+Under pure dynamic pricing and under budget balance several pure-load members (especially C1--C3 and the battery-only variants) are worse off than under model \(\mathcal{I}\). These members buy all their energy, predominantly in the capped hours where the price carries the congestion rent. PV owners, by contrast, sell in those hours and capture most of the surplus. Hard individual rationality redistributes the surplus so that every member is at least as well off as under \(\mathcal{I}\), at a modest community-wide cost of 1.6 DKK. The inflexible members without PV are brought exactly (or almost exactly) to their individual-contract cost, while the PV members retain the majority of the benefit.
+
+Figure~\ref{fig:dp-gains} visualises the same information. The tall positive bars for the PV-equipped members under pure dynamic pricing and budget balance illustrate how the congestion rent is captured by sellers. The hard-IR bars (purple) bring every member above or onto the zero line, confirming that individual rationality is satisfied for all. The soft-IR bars (brown) are nearly identical, again showing that the hard constraints are feasible in the base case.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/G4_member_gains_vs_I.png}
+\caption{Gain of each member relative to its cost under model \(\mathcal{I}\) (negative: individual rationality violated). Soft IR (penalty = 10) produces essentially the same allocation as hard IR.}
+\label{fig:dp-gains}
+\end{figure}
+
+\subsubsection{Sensitivity to the tariff discount under soft IR}
+Table~\ref{tab:beta} reports social welfare under soft individual rationality (penalty = 10 DKK per unit of slack) and budget balance for different values of the tariff discount ratio \(\beta\).
 
 \begin{table}[htbp]
 \centering
-\caption{Soft IR + budget balance for varying $\beta$.}
+\caption{Soft IR + budget balance for varying \(\beta\) (penalty = 10).}
 \label{tab:beta}
 \begin{tabular}{lr}
 \toprule
 $\beta$ & Objective (DKK) \\
 \midrule
-0.0 & 709.82 \\
-0.2 & 587.56 \\
-0.4 & 509.85 \\
-0.6 & 511.86 \\
-0.8 & 533.57 \\
+0.0 & 564.22 \\
+0.2 & 503.16 \\
+0.4 & 413.11 \\
+0.6 & 388.74 \\
+0.8 & 368.76 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Welfare improves with the discount until approximately $\beta=0.4$–$0.6$; beyond that point the individual-rationality constraints become tighter and the objective stops improving.
+With a moderate penalty the soft-IR formulation improves steadily as the tariff discount increases. At \(\beta=0.8\) the objective falls below the hard-IR result, showing that a sufficiently large discount relaxes the individual-rationality requirements enough for the manager to recover (and slightly surpass) the hard-IR welfare. A very large penalty (1000) forces the solver to pay the slack cost rather than adjust prices when \(\beta\) is low, producing objectives above 10 000 DKK; the moderate penalty of 10 is therefore more informative for the sensitivity study.
 
 \subsection{Indifference and solution concept}
-When a member’s disutility is linear the best-response set can be a line segment: any convex combination of two extreme loads is optimal for the member. The manager’s optimistic formulation selects the point inside that set that is best for social welfare and thereby recovers the centralised dispatch of $\mathcal{C}$ when only the capacity limit is imposed. A pessimistic manager would select the worst point in the same set. In practice the optimistic assumption is fragile: a member that is indifferent may choose a dispatch that violates budget balance or individual rationality for others. One practical safeguard is to add a small strictly convex regularisation to the member’s objective (or to post prices that make the optimum unique).
+When a member’s disutility is linear the best-response set can be a line segment: any convex combination of two extreme loads is optimal for the member. The manager’s optimistic formulation selects the point inside that set that is best for social welfare and thereby recovers the centralised dispatch of \(\mathcal{C}\) when only the capacity limit is imposed. A pessimistic manager would select the worst point in the same set. In practice the optimistic assumption is fragile: a member that is indifferent may choose a dispatch that violates budget balance or individual rationality for others. One practical safeguard is to add a small strictly convex regularisation to the member’s objective (or to post prices that make the optimum unique).
+% =====================================================================================================================
+% Question 2 - Dynamic pricing (v2, numbers of the latest run: summary_q2.csv / members_q2.csv, src/models_q2.py).
+% Notation of the Nomenclature. Labels used by Question 3: sec:q2-dp, eq:q2-member, eq:q2-kkt, eq:q2-sd, eq:q2-meter.
+% Figures in figures/: G1_posted_prices_vs_duals.png, G2_import_vs_cap.png, G3_cost_of_requirements.png,
+%   G4_member_gains_vs_I.png, G5_heatmaps_dispatch_prices.png, and G6 (sensitivity, to be run, see Section q2-sens).
+% Requires amsmath, amssymb, booktabs, graphicx.
+% =====================================================================================================================
+
+% \subsection{Dynamic pricing model \texorpdfstring{$\mathcal{DP}$}{DP}}
+% \label{sec:q2-dp}
+% 
+% The manager no longer controls the appliances. Once a day it posts one price $x_t$ per hour, the same for every
+% member, and each member schedules its appliances against these prices. The manager pays the DSO for the community
+% meter as in $\mathcal C$; each member pays the manager $\sum_t x_t(q^{imp}_{i,t}-q^{exp}_{i,t})$. Knowing every member's
+% preferences, the manager anticipates their responses: $\mathcal{DP}$ is a bilevel program, with the manager at the
+% upper level and the 16 members at the lower level.
+% 
+% \paragraph{Member's problem (lower level).} Given $\boldsymbol x=(x_t)_{t\in\mathcal T}$, member $i$ solves the LP
+% below; each constraint is followed by its multiplier ($\mu$: equality, free; $\nu\ge0$: inequality).
+% {\small\begin{equation}
+% \begin{aligned}
+%   f_i(\boldsymbol x)=\min_{\mathbf y_i}\quad & \sum_{t\in\mathcal T}\Big[x_t\big(q^{imp}_{i,t}-q^{exp}_{i,t}\big)
+%      +c^{L}_i\big(d^{+}_{i,t}+d^{-}_{i,t}\big)+c^{PV}g_{i,t}\Big]\\
+%   \text{s.t.}\quad
+%   & q^{imp}_{i,t}-q^{exp}_{i,t}+g_{i,t}-\ell_{i,t}-p^{ch}_{i,t}+p^{dis}_{i,t}=0 &&:\mu^{bal}_{i,t}\\
+%   & d^{+}_{i,t}-d^{-}_{i,t}-\ell_{i,t}=-\ell^{ref}_{i,t} &&:\mu^{dev}_{i,t}\\
+%   & \ell_{i,t}\ge\underline\ell_{i,t},\quad -\ell_{i,t}\ge-\overline\ell_{i,t},\quad
+%     \textstyle\sum_{t}\ell_{i,t}\ge E^{min}_i &&:\nu^{\ell-}_{i,t},\ \nu^{\ell+}_{i,t},\ \nu^{E}_{i}\\
+%   & g_{i,t}\ge0,\quad -g_{i,t}\ge-\overline g_{i,t} &&:\nu^{g-}_{i,t},\ \nu^{g+}_{i,t}\\
+%   & S_{i,t}-S_{i,t-1}-\eta^{ch}_i p^{ch}_{i,t}+p^{dis}_{i,t}/\eta^{dis}_i=0\ \ (S_{i,-1}=S^{init}_i) &&:\mu^{S}_{i,t}\\
+%   & S_{i,23}=S^{init}_i &&:\mu^{end}_{i}\\
+%   & 0\le p^{ch}_{i,t}\le\overline P^{ch}_i,\quad 0\le p^{dis}_{i,t}\le\overline P^{dis}_i,\quad 0\le S_{i,t}\le\overline S_i
+%     &&:\nu^{c\mp}_{i,t},\ \nu^{d\mp}_{i,t},\ \nu^{S\mp}_{i,t}\\
+%   & q^{imp}_{i,t},\,q^{exp}_{i,t},\,d^{+}_{i,t},\,d^{-}_{i,t}\ge0 &&:\nu^{imp}_{i,t},\ \nu^{exp}_{i,t},\ \nu^{+}_{i,t},\ \nu^{-}_{i,t}
+% \end{aligned}
+% \label{eq:q2-member}
+% \end{equation}}
+% for all $t\in\mathcal T$, with the load bounds, PV limits and battery data of Question~1 (members without PV have
+% $\overline g_{i,t}=0$, members without battery no storage variables). The member pays no tariff: tariffs and penalty
+% are paid by the manager on the community meter. $\mathbf y_i$ gathers the member's primal variables.
+% 
+% \paragraph{KKT conditions.} \eqref{eq:q2-member} is a feasible and bounded LP, so its optimal solutions are exactly
+% the solutions of its KKT conditions: primal feasibility \eqref{eq:q2-member}, dual feasibility ($\nu\ge0$, $\mu$ free),
+% stationarity
+% {\small\begin{equation}
+% \begin{aligned}
+%   q^{imp}:&\ x_t-\mu^{bal}_{i,t}-\nu^{imp}_{i,t}=0, \qquad &
+%   q^{exp}:&\ -x_t+\mu^{bal}_{i,t}-\nu^{exp}_{i,t}=0,\\
+%   \ell:&\ \mu^{bal}_{i,t}+\mu^{dev}_{i,t}-\nu^{\ell-}_{i,t}+\nu^{\ell+}_{i,t}-\nu^{E}_{i}=0, &
+%   g:&\ c^{PV}-\mu^{bal}_{i,t}-\nu^{g-}_{i,t}+\nu^{g+}_{i,t}=0,\\
+%   d^{+}:&\ c^{L}_i-\mu^{dev}_{i,t}-\nu^{+}_{i,t}=0, &
+%   d^{-}:&\ c^{L}_i+\mu^{dev}_{i,t}-\nu^{-}_{i,t}=0,\\
+%   p^{ch}:&\ \mu^{bal}_{i,t}+\eta^{ch}_i\mu^{S}_{i,t}-\nu^{c-}_{i,t}+\nu^{c+}_{i,t}=0, &
+%   p^{dis}:&\ -\mu^{bal}_{i,t}-\mu^{S}_{i,t}/\eta^{dis}_i-\nu^{d-}_{i,t}+\nu^{d+}_{i,t}=0,\\
+%   S:&\ -\mu^{S}_{i,t}+\mu^{S}_{i,t+1}-\nu^{S-}_{i,t}+\nu^{S+}_{i,t}-\mathbb 1_{t=23}\,\mu^{end}_i=0,
+% \end{aligned}
+% \label{eq:q2-kkt}
+% \end{equation}}
+% with $\mu^{S}_{i,24}=0$, and complementarity $0\le\nu\perp s\ge0$ between each inequality multiplier $\nu$ and the slack $s$ of its
+% constraint, linearised with one binary $z$ per pair:
+% \begin{equation}
+%   s\le M^{p}(1-z),\qquad \nu\le M^{d}z,\qquad z\in\{0,1\},\qquad M^{p}=M^{d}=500,
+% \label{eq:q2-bigm}
+% \end{equation}
+% the multipliers $\mu$ being bounded by $\pm500$ as well. The prices enter only stationarity, linearly. The first two
+% conditions give $\mu^{bal}_{i,t}=x_t$: a member buys and sells at the same price, so it values energy at $x_t$ in every
+% hour, and its split between import and export is not determined (it nets out).
+% 
+% \paragraph{Strong duality.} The payment $x_t q_{i,t}$ is bilinear. At the optimum, strong duality replaces the
+% member's cost by its dual objective, linear in the multipliers only:
+% {\small\begin{equation}
+% \begin{aligned}
+%   f_i(\boldsymbol x)=D_i=\ &\sum_{t}\Big[-\ell^{ref}_{i,t}\mu^{dev}_{i,t}+\underline\ell_{i,t}\nu^{\ell-}_{i,t}
+%    -\overline\ell_{i,t}\nu^{\ell+}_{i,t}-\overline g_{i,t}\nu^{g+}_{i,t}
+%    -\overline P^{ch}_i\nu^{c+}_{i,t}-\overline P^{dis}_i\nu^{d+}_{i,t}-\overline S_i\nu^{S+}_{i,t}\Big]\\
+%    &+E^{min}_i\nu^{E}_i+S^{init}_i\big(\mu^{S}_{i,0}+\mu^{end}_i\big),\qquad\forall i\in\mathcal I,
+% \end{aligned}
+% \label{eq:q2-sd}
+% \end{equation}}
+% so the payment of member $i$ is $D_i-\sum_t\big[c^{L}_i(d^{+}_{i,t}+d^{-}_{i,t})+c^{PV}g_{i,t}\big]$, a linear expression.
+% 
+% \paragraph{Manager's problem (upper level).} The community meter aggregates the members' exchanges and measures the
+% exceedance exactly, with binaries $z^{m}_t$ (import or export) and $z^{e}_t$ (cap exceeded):
+% \begin{equation}
+% \begin{gathered}
+%   P^{imp}_t-P^{exp}_t=\sum_{i\in\mathcal I}\big(q^{imp}_{i,t}-q^{exp}_{i,t}\big),\qquad
+%   P^{imp}_t\le M z^{m}_t,\qquad P^{exp}_t\le M(1-z^{m}_t),\\
+%   e_t\ge P^{imp}_t-\overline P^{DSO}_t,\qquad e_t\le P^{imp}_t-\overline P^{DSO}_t+M(1-z^{e}_t),\\
+%   e_t\le M z^{e}_t,\qquad e_t\ge0,\qquad M=100,\qquad\forall t\in\mathcal T.
+% \end{gathered}
+% \label{eq:q2-meter}
+% \end{equation}
+% Without these binaries the meter could import and export in the same hour, or report an exceedance larger than the
+% real one: both inflate the DSO bill, and budget balance could then be met by wasting money instead of through the
+% prices. The manager pays the DSO
+% \begin{equation}
+%   C^{DSO}=\sum_{t}\Big[p_t\big(P^{imp}_t-P^{exp}_t\big)+a\big(P^{imp}_t-e_t\big)+b\,P^{exp}_t+\alpha^{DSO}e_t\Big]
+%   \label{eq:q2-dso}
+% \end{equation}
+% and maximises the community's welfare, i.e.\ minimises the community cost of $\mathcal C$:
+% \begin{equation}
+% \begin{aligned}
+%   \min_{\boldsymbol x,\,(\mathbf y_i,\boldsymbol\mu_i,\boldsymbol\nu_i,\mathbf z_i)_i,\,\mathbf P,\,\mathbf e,\,\mathbf z^{m},\,\mathbf z^{e}}\quad
+%   & C^{DSO}+\sum_{i\in\mathcal I}\sum_t\Big[c^{L}_i\big(d^{+}_{i,t}+d^{-}_{i,t}\big)+c^{PV}g_{i,t}\Big]\\
+%   \text{s.t.}\quad & \text{\eqref{eq:q2-member}--\eqref{eq:q2-bigm} for all } i\in\mathcal I,\ \eqref{eq:q2-meter},\ 0\le x_t\le15.
+% \end{aligned}
+%   \label{eq:q2-obj}
+% \end{equation}
+% The payments are transfers between the members and the manager and cancel in \eqref{eq:q2-obj}: the manager does not
+% try to earn money, so its objective tells the members nothing about how the gain is shared. This is what the
+% requirements below fix.
+% 
+% \paragraph{Requirements.} The variants add, one at a time,
+% \begin{align}
+%   &\text{budget balance (BB):}\quad \sum_{i\in\mathcal I}\Big(D_i-\sum_t\big[c^{L}_i(d^{+}_{i,t}+d^{-}_{i,t})+c^{PV}g_{i,t}\big]\Big)=C^{DSO},
+%   \label{eq:q2-bb}\\
+%   &\text{individual rationality (IR):}\quad D_i\le C^{I}_i,\qquad\forall i\in\mathcal I,
+%   \label{eq:q2-ir}
+% \end{align}
+% where $C^{I}_i$ is the cost of member $i$ under its individual contract (model $\mathcal I$,
+% Section~\ref{subsub:individual_contract}), disutility and PV cost included, the alternative it would choose if it did
+% not sign. Two extensions handle a possible infeasibility of BB and IR with a uniform price: \emph{soft IR}, where
+% \eqref{eq:q2-ir} becomes $D_i\le C^{I}_i+\sigma_i$, $\sigma_i\ge0$, and $\gamma\sum_i\sigma_i$ ($\gamma=1000$) is added
+% to \eqref{eq:q2-obj}: $\sigma_i$ is what member $i$ would have to be paid to stay, and a member with $\sigma_i>0$ is a
+% blocking member; and \emph{price discrimination}, where member $i$ faces its own prices $x_{i,t}$, with BB and hard IR.
+% 
+% \paragraph{Solution concept.} When a member has several optimal schedules, all of them satisfy \eqref{eq:q2-kkt}, and
+% the manager picks the one that is best for the community: this is the optimistic bilevel solution. Its limits are
+% discussed in Section~\ref{sec:q2-indiff}.
+% 
+% \paragraph{Class, size and solution.} Every variant is a MILP (non-convex: binaries) with
+% $145|\mathcal I|+48|\mathcal I^{PV}|+144|\mathcal I^{B}|+48=3\,904$ binaries: 145 complementarity pairs per member
+% (load bounds, import, export, deviations, daily minimum), 48 more per PV member, 144 more per battery member, and 48
+% for the exact meter. It is implemented as one parametrised class in \texttt{src/models\_q2.py} (one switch per requirement, soft IR and
+% discrimination) and solved with Gurobi
+% at a target MIP gap of $10^{-4}$ and a time limit of 300~s per variant.
+% 
+% \paragraph{Hypotheses.} Before solving we expected: (Q2-H1) with the cap only, one price per hour reproduces the
+% dispatch of $\mathcal C$, since the members are coupled only through the meter and the duals of $\mathcal C$ support its
+% dispatch; (Q2-H2) budget balance costs (almost) nothing, because the manager's surplus can be returned by lowering the
+% prices where the members are indifferent; (Q2-H3) individual rationality is blocked by the members without PV, who buy
+% all their energy in the capped hours, and costs efficiency with a uniform price, since every price change moves all
+% schedules at once; (Q2-H4) price discrimination removes this cost.
+% 
+% % ---------------------------------------------------------------------------------------------------------------------
+% \subsection{Numerical results}
+% \label{sec:q2-results}
+% 
+% The reference is $\mathcal C$, settled at the duals $\lambda_t$ of its community balance (Section~\ref{subsub:dual_settlement}).
+% Table~\ref{tab:q2-steps} and Figure~\ref{fig:q2-cost} give the three mandatory steps and the two extensions.
+% 
+% \begin{table}[htbp]
+% \centering\small
+% \caption{Pricing variants on the base case. Community cost: DSO bill, disutility and PV cost (DKK/day, lower is
+% better). Surplus: payments minus DSO bill. Worse off: members whose cost exceeds $C^{I}_i$ by more than 0.005~DKK.
+% Gap: final MIP gap (300~s is the time limit).}
+% \label{tab:q2-steps}
+% \setlength{\tabcolsep}{4pt}
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{lrrrrrrrr}
+% \toprule
+% Variant & Comm.\ cost & vs.\ $\mathcal C$ & Surplus & Exceed.\ (kWh) & Peak (kW) & Worse off & Time (s) & Gap\\
+% \midrule
+% $\mathcal C$ settled at $\lambda_t$      & 372.162 & 0      & 163.77 & 0    & 9.39 & 8 & --    & --\\
+% $\mathcal{DP}$, cap only                 & 372.162 & 0      & 16.64  & 0    & 9.39 & 7 & 7.9   & 0\\
+% $\mathcal{DP}$ + BB                      & 372.184 & $+0.022$ & 0    & 0    & 9.39 & 6 & 33.3  & $6\cdot10^{-5}$\\
+% $\mathcal{DP}$ + BB + IR                 & 373.782 & $+1.62$  & 0    & 0.21 & 9.60 & 0 & 300.4 & 0.43\,\%\\
+% $\mathcal{DP}$ + BB + soft IR            & 373.782 & $+1.62$  & 0    & 0.21 & 9.60 & 0 & 300.5 & 0.43\,\%\\
+% $\mathcal{DP}$ + BB + IR, discrimination & 372.162 & 0      & 0      & 0    & 9.39 & 0 & 3.1   & 0\\
+% \bottomrule
+% \end{tabular}}
+% \end{table}
+% 
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=0.8\linewidth]{figures/G3_cost_of_requirements.png}
+% \caption{Community cost of each variant (top) and the manager's budget surplus and number of members worse off than
+% under $\mathcal I$ (bottom). Dashed lines: $\mathcal R$ and the sum of the individual contracts $\mathcal I$.}
+% \label{fig:q2-cost}
+% \end{figure}
+% 
+% \paragraph{Prices alone recover the centralised optimum.} With the cap only, the members, each minimising its own
+% bill, reproduce the dispatch of $\mathcal C$ (372.162~DKK/day, gap 0), and the community delivers the same
+% flexibility: no exceedance, peak at the cap (Figure~\ref{fig:q2-import}). In the hours where the cap binds (0--16~h and
+% 23~h) the posted prices coincide with the duals $\lambda_t$ of $\mathcal C$ (Figure~\ref{fig:q2-prices}); they exceed
+% the import price $p_t+a$ by up to 4.2~DKK/kWh ($\lambda_t=5.4$~DKK/kWh at 11~h), the congestion rent: the cap, not the
+% energy price, sets the price there, at the value that makes the marginal flexible member shift. From 17 to 22~h the
+% cap does not bind, and from 18 to 21~h the community imports nothing: any price high enough keeps the same schedule, so
+% the price is not determined there (up to the 15~DKK/kWh bound at 19~h). One price per hour is enough because every
+% member reacts to the same marginal value of energy, and the cap is a single community constraint per hour (Q2-H1
+% confirmed).
+% 
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=\linewidth]{figures/G1_posted_prices_vs_duals.png}
+% \caption{Posted prices $x_t$ of the uniform variants against the duals $\lambda_t$ of $\mathcal C$, the day-ahead price
+% $p_t$ and $p_t\pm$ the discounted tariffs. Shaded: hours where the cap binds in $\mathcal C$. The hard and soft IR
+% variants post the same prices except at 21~h.}
+% \label{fig:q2-prices}
+% \end{figure}
+% 
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=0.85\linewidth]{figures/G2_import_vs_cap.png}
+% \caption{Import at the connection point under each variant against the cap $\overline P^{DSO}_t$.}
+% \label{fig:q2-import}
+% \end{figure}
+% 
+% \paragraph{Without requirements, the prices share the gain badly.} Settled at $\lambda_t$, the manager keeps
+% 163.8~DKK/day of congestion rent and 8 members are worse off than under their own contract. $\mathcal{DP}$ with the cap
+% only leaves the manager 16.6~DKK/day (another price vector supporting the same dispatch) and still makes 7 members worse
+% off (Table~\ref{tab:q2-members}): the pure loads C1--C3 lose 8.6 to 9.0~DKK/day, the battery-only members C1\_B--C3\_B
+% 4.2 to 5.6, and C4 0.01. They buy all their energy, mostly in the capped hours where the price carries the congestion
+% rent. The PV members sell in those hours and gain 16.4~DKK/day on average.
+% 
+% \paragraph{Budget balance costs nothing and helps no loser.} With BB, the community cost is 372.184~DKK/day and the
+% best bound is the cost of $\mathcal C$: BB costs at most 0.022~DKK/day (Q2-H2 confirmed; the single-scenario model of
+% Section~\ref{sec:q3-dp} finds 372.199, within the same gap). The 16.6~DKK/day surplus goes back mostly to the
+% battery owners, with or without PV (about $+1.9$~DKK/day each), and only $+0.1$ to $+0.2$ to the others. Six members remain worse off: C1--C3
+% (8.5 to 8.9~DKK/day) and C1\_B--C3\_B (2.3 to 3.7). These are the blocking members: making them whole requires moving
+% 34.7~DKK/day to them from the other members.
+% 
+% \paragraph{Individual rationality costs at most 1.62~DKK/day.} With BB and IR, no member is worse off and the manager
+% breaks even, for a community cost of 373.782~DKK/day. The run stops at the time limit with a gap of 0.43\,\%, its bound
+% being the cost of $\mathcal C$, so the requirements cost between 0 and 1.62~DKK/day; the single-scenario model of
+% Section~\ref{sec:q3-dp} returns the same 373.782.
+% % If Jonas reruns BB+IR with --time-limit 3600 and gets a gap <= 1e-4, replace the two previous sentences by:
+% % "Solved to a gap of 10^{-4}, the requirements cost exactly 1.62~DKK/day."
+% To move money to the members without PV, the uniform price must change for everybody: it is lowered by about
+% 0.5~DKK/kWh below $\lambda_t$ in almost every capped hour (3.8 instead of 5.4~DKK/kWh at 11~h), which lowers the bill of
+% the members who buy there and the revenue of those who sell, and raised to about 6~DKK/kWh at 19--20~h
+% (Figure~\ref{fig:q2-prices}). The weaker signal at 11~h lets the community exceed the cap by 0.21~kWh
+% (Figure~\ref{fig:q2-import}): the DSO bill rises by 6.3~DKK/day, partly offset by less disutility ($-1.0$) and less PV
+% used ($-3.7$). IR binds for C2 and C3\_B (gain 0.00) and nearly for C1 and C3 (0.3~DKK/day): the inflexible members
+% without PV get exactly what they would have alone, while the PV members keep most of the benefit (10.7~DKK/day on
+% average against 2.6 for the others). Q2-H3 is confirmed.
+% 
+% \begin{table}[htbp]
+% \centering\small
+% \caption{Gain of each member against its individual contract, $C^{I}_i-$ cost (DKK/day; negative: IR violated).
+% Cost: payment, disutility and PV cost. Last row: sum over the members.}
+% \label{tab:q2-members}
+% \begin{tabular}{lrrrrrr}
+% \toprule
+% Member & $C^{I}_i$ & $\mathcal C$ at $\lambda_t$ & $\mathcal{DP}$ cap & $\mathcal{DP}$ BB & $\mathcal{DP}$ BB+IR & BB+IR, discr.\\
+% \midrule
+% C1        &  31.71 &   $-8.55$ &   $-8.65$ &   $-8.53$ &      0.31 &      4.54 \\
+% C1\_PV    &  24.55 &      2.92 &     12.28 &     12.48 &      8.03 &      1.99 \\
+% C1\_B     &  21.68 &  $-13.18$ &   $-4.15$ &   $-2.26$ &      1.41 &      3.48 \\
+% C1\_PVB   &  22.47 &      6.25 &     24.73 &     26.70 &     17.08 &     18.85 \\
+% C2        &  34.40 &   $-8.87$ &   $-8.96$ &   $-8.85$ &      0.00 &     18.71 \\
+% C2\_PV    &  26.02 &      1.39 &     10.75 &     10.94 &      6.50 &      3.34 \\
+% C2\_B     &  24.10 &  $-13.76$ &   $-4.73$ &   $-2.85$ &      0.83 &      8.01 \\
+% C2\_PVB   &  23.20 &      3.97 &     22.46 &     24.42 &     14.81 &      1.66 \\
+% C3        &  39.71 &   $-8.55$ &   $-8.64$ &   $-8.53$ &      0.32 &     12.17 \\
+% C3\_PV    &  29.21 &   $-0.42$ &      8.95 &      9.14 &      4.70 &      4.80 \\
+% C3\_B     &  28.27 &  $-14.59$ &   $-5.56$ &   $-3.68$ &      0.00 &      0.99 \\
+% C3\_PVB   &  24.66 &      0.43 &     18.92 &     20.88 &     11.27 &      1.04 \\
+% C4        &  50.34 &      0.08 &   $-0.01$ &      0.10 &     10.09 &      4.26 \\
+% C4\_PV    &  35.60 &      3.97 &     13.34 &     13.53 &     10.22 &     10.75 \\
+% C4\_B     &  36.61 &   $-8.25$ &      0.78 &      2.66 &      7.48 &      9.18 \\
+% C4\_PVB   &  27.59 &      1.36 &     19.84 &     21.80 &     13.33 &      4.20 \\
+% \midrule
+% Sum       & 480.13 &  $-55.80$ &     91.33 &    107.95 &    106.35 &    107.97 \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+% 
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=\linewidth]{figures/G4_member_gains_vs_I.png}
+% \caption{Gain of each member against its individual contract under each variant (below zero: IR violated).}
+% \label{fig:q2-gains}
+% \end{figure}
+% 
+% \paragraph{Soft IR.} With a penalty of 1000~DKK per DKK of IR violation, the solver returns the same cost, the same
+% split and no violation (total slack 0): in the base case the hard requirements are feasible, so soft IR changes
+% nothing. Its use is in the sensitivity study, where it names the blocking members when hard IR becomes infeasible.
+% 
+% \paragraph{Price discrimination removes the cost of the requirements.} With one price per member and hour, BB and IR
+% hold at exactly the cost of $\mathcal C$ (372.162, gap 0, 3.1~s) and every member gains at least 0.99~DKK/day
+% (Q2-H4 confirmed). The prices stay close to $\lambda_t$ in most member-hours (Figure~\ref{fig:q2-heat}, right); a few
+% large deviations, up to $+13$~DKK/kWh in hours where the member exchanges little, act as lump-sum transfers. The gain
+% moves to the members without PV (7.7~DKK/day on average against 5.8 for the PV members; C2 gains 18.7). The cost of
+% the requirements under uniform prices, at most 1.62~DKK/day, is therefore the cost of uniformity. Discriminating prices
+% may however be hard to justify to the members and may not be allowed by the regulator.
+% 
+% % ---------------------------------------------------------------------------------------------------------------------
+% \subsection{Sensitivity to the cap}
+% \label{sec:q2-sens}
+% % TO RUN (about 1 h): python plots_q2.py --sweep f --values 1.0 1.3 1.6 2.0
+% %   -> results/q2/d1/G6_*.png and sweep_f_q2.csv (extra cost of each step vs C, feasibility, blocking members, slack).
+% %   f = 1.3 is the base cap; a lower f is a tighter cap. Then fill the [TO FILL] parts below from sweep_f_q2.csv.
+% We vary the cap tightness $f$ (base 1.3; lower is tighter) and solve the three steps and soft IR for each value.
+% We expect the congestion rent, and hence the gain of the sellers over the buyers, to grow as the cap tightens: IR
+% should become harder to meet with a uniform price, more members should block, and the cost of the requirements should
+% grow. \textbf{[TO FILL from sweep\_f\_q2.csv: for each $f$, feasibility of BB and of BB+IR, their extra cost against
+% $\mathcal C$, the number of blocking members (soft IR slack $>0$), who they are, and the total slack.]}
+% 
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=0.8\linewidth]{figures/G6_sweep_f.png}
+% \caption{Sensitivity to the cap tightness $f$: extra community cost of each step against $\mathcal C$ (top; a cross at
+% 0: no solution) and blocking members and total IR slack of the soft variant (bottom).}
+% \label{fig:q2-sens}
+% \end{figure}
+% 
+% % ---------------------------------------------------------------------------------------------------------------------
+% \subsection{Indifference and solution concept}
+% \label{sec:q2-indiff}
+% 
+% Because the disutility is linear, a member's best response is often a set: shifting one kWh between two hours with
+% the same price, or between import and export at the same price, leaves its cost unchanged. With the cap only, the
+% anticipated loads differ from the dispatch of $\mathcal C$ by up to 1~kWh in many member-hours, mostly between 1 and
+% 7~h and at 14~h for C1--C3 and their variants (Figure~\ref{fig:q2-heat}, left), for the same community cost. The
+% optimistic manager picks, in each set, the schedule that suits the community. Here the community cost does not depend
+% on that choice, but the payments, and hence budget balance and IR, do: a member that picks another of its optimal
+% schedules can create a deficit or an IR violation. A pessimistic manager would assume the worst schedule and post more
+% conservative prices, at a higher cost. In practice, a small strictly convex term on the deviation (e.g.\ quadratic)
+% makes each response unique, or the manager can post prices slightly away from the indifference points.
+% 
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=\linewidth]{figures/G5_heatmaps_dispatch_prices.png}
+% \caption{Left: load anticipated by $\mathcal{DP}$ (cap only) minus load in $\mathcal C$, by member and hour (non-zero:
+% the member is indifferent and the manager picks its schedule). Right: discriminating prices $x_{i,t}$ minus $\lambda_t$.}
+% \label{fig:q2-heat}
+% \end{figure}
+% 
+% \paragraph{Recommendation.} A uniform hourly price recovers all the value and flexibility of $\mathcal C$, and budget
+% balance comes for free. Individual rationality should be imposed, otherwise the members without PV, who pay the
+% congestion rent, have no reason to sign; with a uniform price it costs the community at most 1.62~DKK/day
+% (0.4\,\% of its cost) and slightly weakens the signal at the peak. A uniform price is therefore suitable in the base
+% case; per-member prices remove this cost but raise fairness and regulatory questions.

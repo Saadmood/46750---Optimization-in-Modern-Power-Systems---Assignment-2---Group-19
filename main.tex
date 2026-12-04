@@ -7,6 +7,7 @@
 \usepackage{color}
 \usepackage{titlesec}
 \usepackage{titling}
+\usepackage{longtable,booktabs,amsmath,amssymb}
 \usepackage[framed, numbered]{matlab-prettifier}
 \usepackage{changepage}
 \usepackage{amsmath}
@@ -44,7 +45,7 @@
 \fancyhf{}
 
 \setlength{\parindent}{2em}
-\title{46750 - Optimization in Modern Power Systems - Assignment 1} % to reference as \title, dont use \maketitle
+\title{Assignment 2} % to reference as \title, dont use \maketitle
 \makeatletter\let\Title\@title\makeatother
 
 % Code listings: Python (the recommended starter code is Python)
@@ -179,7 +180,7 @@ showstringspaces=false
 
 \newpage
 \section*{Nomenclature}
-\todo{Add one global nomenclature with all mathematical notations used in the assignment, including indexes and sets, input parameters, and decision variables. Do not forget their units.  You should still define in the text new input parameters the first time they are introduced.}
+\input{sources/Nomenclature}
 
 \clearpage
 \pagenumbering{arabic} 
@@ -197,6 +198,7 @@ showstringspaces=false
 
 \newpage
 \section{Appendix A} \label{ch6}
+\input{sources/Appendix}
 
 \label{endOfDoc}
 \end{document}

@@ -6,8 +6,8 @@ The goal is to investigate which model optimally reduces the cost and whether or
 
 \subsection{Mathematical Formulation}
 \label{subs:mathematical_formulation}
-Let $i \in \mathcal{N}$ denote the consumer index and $t \in \mathcal{T}$ the hourly time index, where
-$|\mathcal{N}| = 16$ and $|\mathcal{T}| = 24$.
+Let $i \in \mathcal I$ denote the consumer index and $t \in \mathcal{T}$ the hourly time index, where
+$|\mathcal{I}| = 16$ and $|\mathcal{T}| = 24$.
 The models use a one-hour time resolution such that the hourly power and energy quantities are numerically equivalent.
 
 \subsubsection{Common appliance model}
@@ -165,13 +165,13 @@ The local cost and net demand of member $i$ are given by:
 
 \begin{equation}
     F_i(x_i) = \sum_{t \in \mathcal{T}}
-    \left(c_i^L d_{i,t} + c_i^G g_{i,t}\right)
+    \left(c_i^L d_{i,t} + c_i^{PV} g_{i,t}\right)
     \label{eq:local_economic_cost}
 \end{equation}
 \begin{equation}
     q_{i,t} = \ell_{i,t} + p_{i,t}^{ch}
     - g_{i,t} - p_{i,t}^{dis},
-    \quad i \in \mathcal{N},\; t \in \mathcal{T}
+    \quad i \in \mathcal{I},\; t \in \mathcal{T}
     \label{eq:individual_net_demand}
 \end{equation}
 
@@ -227,7 +227,7 @@ The electricity balance equation assures that the difference of import and expor
 
 \begin{equation}
     J^{\mathcal{R}}
-    = \sum_{i\in\mathcal{N}} J_i^{\mathcal{R},*}
+    = \sum_{i\in\mathcal{I}} J_i^{\mathcal{R},*}
     \label{eq:reference_aggregate_optimal_cost}
 \end{equation}
 The consumers independently optimize without being assigned a limit making it a suitable reference case to compare the other two models with. 
@@ -327,7 +327,7 @@ Additionally, the decision vector introduces new parameters for this model:
 \textbf{Aggregate optimal cost}
 \begin{equation}
     J^{\mathcal{I}}
-    = \sum_{i\in\mathcal{N}} J_i^{\mathcal{I},*}
+    = \sum_{i\in\mathcal{I}} J_i^{\mathcal{I},*}
     \label{eq:individual_aggregate_optimal_cost}
 \end{equation}
 The consumer independently optimizes the cost with the consideration of the newly added capacity limit and its exceedance penalty. 
@@ -339,7 +339,7 @@ The final model introduced is the centralized community model. The model moves f
 \begin{equation}
 \begin{aligned}
 \min_{x^{\mathcal{C}}}\quad
-&\sum_{i\in\mathcal{N}} F_i(x_i)\\
+&\sum_{i\in\mathcal{I}} F_i(x_i)\\
 &+\sum_{t\in\mathcal{T}}\Big[
 (p_t+a)P_t^{imp}
 -(p_t-b)P_t^{exp}\\
@@ -353,7 +353,7 @@ The local cost is summed over all consumers as model seeks to minimize the total
 \textbf{Community balance:}
 \begin{equation}
     P_t^{imp}-P_t^{exp}
-    = \sum_{i\in\mathcal{N}} q_{i,t}
+    = \sum_{i\in\mathcal{I}} q_{i,t}
     \label{eq:community_electricity_balance}
 \end{equation}
 The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The difference between the balance equation in model I and C is that the consumer in model I will always have to pay a penalty if the capacity limit has been exceeded irrespective of unused capacity from other consumers however in model C, the community benefits from unused capacity, sharing it with consumers that import outside their capacity limit. This is called capacity pooling. Alongside that, the consumers can directly utilize the exported PV from another . 
@@ -373,7 +373,7 @@ The centralized decision vector is given by:
 \begin{equation}
     x^{\mathcal{C}} =
     \left(
-    (x_i)_{i\in\mathcal{N}},
+    (x_i)_{i\in\mathcal{I}},
     (P_t^{imp},P_t^{exp},e_t)_{t\in\mathcal{T}}
     \right)
     \label{eq:community_contract_decision_vector}
@@ -600,6 +600,67 @@ Peak reduction relative to $\mathcal{R}$ & -- & 59.85\% & 65.98\% \\
 
 Based on these values, model I would be attractive to the DSO as it significantly reduces the congestion but as established earlier, the total costs make it economically unattractive to the consumers. Model C manages to completely remove exceedance. This is because its advantages where it allows electricity sharing and capacity pooling as mentioned earlier in section \ref{subsub:centralized_model_c}. The table verifies this by showing the peak import of model C being equal to the capacity limit of the problem case. After considering both the congestion and economic metrics, model C appears to satisfy the DSO. Whether or not the model $\mathcal{C}$ satisfied the consumers over model $\mathcal{R}$ must be further investigated. 
 
+\subsubsection{Dual settlement: who gains inside the community}
+\label{subsub:dual_settlement}
+Model $\mathcal{C}$ fixes the dispatch; the manager still has to decide what each member pays. A natural rule is
+to settle every member's net consumption at the dual $\lambda_t$ of the community balance
+\eqref{eq:community_electricity_balance}, the marginal cost of one more kWh in hour $t$:
+\begin{equation}
+    J_i^{\mathcal{C},\lambda} = F_i(x_i^{\mathcal{C}}) + \sum_{t\in\mathcal{T}} \lambda_t\, q_{i,t}^{\mathcal{C}},
+    \qquad
+    S^{\lambda} = \sum_{i}\sum_{t\in\mathcal{T}} \lambda_t\, q_{i,t}^{\mathcal{C}} - C^{DSO,\mathcal{C}},
+    \label{eq:dual_settlement}
+\end{equation}
+where $J_i^{\mathcal{C},\lambda}$ is the cost of member $i$, $C^{DSO,\mathcal{C}}$ what the manager pays the DSO
+(energy, tariffs and penalty of $\mathcal{C}$) and $S^{\lambda}$ the manager's budget surplus. A member is better off
+in the community than alone if $J_i^{\mathcal{C},\lambda}\le J_i^{\mathcal{I}}$ (it would otherwise sign its own
+contract) or $J_i^{\mathcal{C},\lambda}\le J_i^{\mathcal{R}}$ (it would otherwise sign nothing): this is individual
+rationality, measured against both alternatives.
+
+\begin{table}[H]
+    \centering
+    \caption{Dual settlement of $\mathcal{C}$ by consumer type (4 members each). Gain $=J_i^{X}-J_i^{\mathcal{C},\lambda}$
+    in DKK/day, averaged over the type; negative: the member loses by joining the community.}
+    \label{tab:dual_settlement}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Type} & \textbf{Gain vs $\mathcal{I}$} & \textbf{Losers vs $\mathcal{I}$}
+        & \textbf{Gain vs $\mathcal{R}$} & \textbf{Losers vs $\mathcal{R}$} \\ \hline
+        Load only (Ci)        & $-6.47$  & 3 & $-18.52$ & 4 \\ \hline
+        Battery (Ci\_B)    & $-12.44$ & 4 & $-14.38$ & 4 \\ \hline
+        PV (Ci\_PV)       & $+1.97$  & 1 & $-2.86$  & 3 \\ \hline
+        PV + battery (Ci\_PVB) & $+3.00$ & 0 & $+1.34$ & 2 \\ \hline
+        \textbf{All 16 members}     & $\mathbf{-3.49}$ & \textbf{8} & $\mathbf{-8.61}$ & \textbf{13} \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/F6_settlement_IR_budget.png}
+    \caption{Dual settlement of $\mathcal{C}$: gain of each member against $\mathcal{I}$ and $\mathcal{R}$ (top) and
+    the manager's budget (bottom).}
+    \label{fig:dual_settlement}
+\end{figure}
+
+The settlement is far from balanced. The members pay 342.77~DKK/day while the manager pays only 179.00~DKK/day to
+the DSO: the manager keeps a surplus $S^{\lambda}=163.77$~DKK/day. The surplus is the congestion rent: in the hours
+where the cap binds (0--16~h and 23~h), $\lambda_t$ exceeds the import price $p_t+a$ by up to 4.2~DKK/kWh, and the
+manager charges this premium on every kWh consumed while the DSO only charges $p_t+a$. The community as a whole
+saves 107.97~DKK/day against $\mathcal{I}$ and 26.08~DKK/day against $\mathcal{R}$, but the members pay 535.93~DKK/day
+in total, more than under either alternative (480.13 and 398.24).
+
+The gain is not shared by type either (Table~\ref{tab:dual_settlement}, Figure~\ref{fig:dual_settlement}). Members
+with PV sell in the capped hours at the high dual price and gain (except C3\_PV, $-0.42$); members without PV buy all their energy in those
+hours and lose: all four battery-only members and three of the four load-only members are worse off than under
+their own contract, by 8.3 to 14.6~DKK/day. The exception is C4, the most rigid member ($c^L_i=2$~DKK/kWh), which
+roughly breaks even ($+0.08$): under $\mathcal{I}$ it paid the penalty on its own cap, which pooling removes. Against
+$\mathcal{R}$, 13 members lose, since $\mathcal{R}$ pays neither the congestion rent nor any disutility for shifting.
+Refunding the rent equally (10.24~DKK/day per member) would not fix this: the three battery-only members C1\_B--C3\_B
+would still lose against $\mathcal{I}$. With these prices the community contract is profitable overall but not
+acceptable to every member; designing prices that keep the dispatch of $\mathcal{C}$ while balancing the budget and
+satisfying individual rationality is the object of Question~2.
+
 \subsubsection{Sensitivity analysis}
 \label{subsub:sensitivity_analysis}
 The sensitivity analysis aims to consider how the optimal costs of the models vary by modifying different parameters.
@@ -696,4 +757,4 @@ C therefore becomes economically attractive under a substantially tighter capaci
     \caption{Capacity limit's affect on exceedance}
     \label{fig:placeholder}
 \end{figure}
-All three models lower in exceedance as the capacity limit is lowered. As the capacity limit is increased, the amount exceeded from the limit lowers hence why the reference model is affected as well. Model C's exceedance reaches 0 around a capacity limit of 7kW and model I's exceedance reaches 0 around a capacity limit of 13kW. A tight capacity limit results in high exceedance which is what the DSO wants to avoid which incentivises the DSO to offer larger capacity limits. 
+All three models reduce in exceedance as the capacity limit is lowered. As the capacity limit is increased, the amount exceeded from the limit lowers hence why the reference model is affected as well. Model C's exceedance reaches 0 around a capacity limit of 7kW and model I's exceedance reaches 0 around a capacity limit of 13kW. A tight capacity limit results in high exceedance which is what the DSO wants to avoid which incentivises the DSO to offer larger capacity limits. 

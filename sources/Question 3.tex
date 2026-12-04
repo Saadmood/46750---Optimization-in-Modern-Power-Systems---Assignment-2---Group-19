@@ -1,3 +1,16 @@
+% =====================================================================================================================
+% Question 3 - Stochastic pricing (3.1 risk-neutral, 3.2 risk-aware). Version aligned with the Nomenclature.
+% Notation: members i in \mathcal I, scenarios s in \mathcal S (|S| = N, pi_s = 1/N), load \ell, PV g, cost c^{PV},
+% meter P^{imp}, P^{exp}, day-ahead price p_t, discounted tariffs a, b (Question 1), penalty alpha (= alpha^{DSO}).
+% Cross-references outside this file:
+%   - Question 1: eq:discounted_import_tariff, eq:discounted_export_tariff, subsub:individual_contract (already exist).
+%   - Question 2: sec:q2-dp, eq:q2-member, eq:q2-kkt, eq:q2-sd, eq:q2-meter (in Q2_dynamic_pricing.tex).
+% Figures expected in figures/: q3_cost_ecdf.pdf, q3_vss_paired.pdf, q3_budget_ecdf.pdf, q3_ir_members.pdf,
+%   q3_convergence_N.pdf, q3r_sensitivity, q3r_tradeoff, q3r_ir_members, and for the appendix block at the end
+%   q3r_worst_scenarios and q3r_recommendation.
+% Requires amsmath, amssymb, booktabs, graphicx.
+% =====================================================================================================================
+
 \subsection{Risk-neutral stochastic pricing}\label{sec:q3-sdpe}
 
 This part asks whether the manager gains anything by modelling the uncertainty on the members' profiles when it
@@ -14,63 +27,72 @@ defined in \texttt{preference\_uncertainty\_params.json}. In scenario $s$, the r
 the hourly bounds of member $i$ become
 \begin{equation}
   \begin{gathered}
-  l^{\mathrm{ref}}_{its}=\overline{L}\,\rho_t^{\,\theta_{is}},\qquad
-  E^{\min}_{is}=\sum_{t\in\mathcal{T}} l^{\mathrm{ref}}_{its},\qquad
-  \underline{l}_{its}=\max(0,\,l^{\mathrm{ref}}_{its}-1),\qquad
-  \overline{l}_{its}=\min(\overline{L},\,l^{\mathrm{ref}}_{its}+1),\\
+  \ell^{ref}_{its}=L^{max}\,\rho_t^{\,\theta_{is}},\qquad
+  E^{min}_{is}=\sum_{t\in\mathcal{T}} \ell^{ref}_{its},\\
+  \underline{\ell}_{its}=\max\big(0,\,\ell^{ref}_{its}-\Delta^{\ell}\big),\qquad
+  \overline{\ell}_{its}=\min\big(L^{max},\,\ell^{ref}_{its}+\Delta^{\ell}\big),\qquad
   \forall i\in\mathcal{I},\,t\in\mathcal{T},\,s\in\mathcal{S},
   \end{gathered}
   \label{eq:q3-scen}
 \end{equation}
-with $\rho_t$ the reference capacity factor of day d1 and $\overline{L}=3$~kWh/h. The disutility slopes are not
-uncertain. Joint scenarios are merged with the aligned rule (scenario $s$ takes draw $s$ of every member) and are
-equiprobable, $\pi_s=1/N$. The in-sample set has 50 scenarios (seed 1), of which the first $N$ are used, so the sets
-are nested; the out-of-sample set has 100 scenarios (seed 1001), common to every model compared. The drawn
-$\theta$ stay within the bounds (in sample $[0.8005,1.1999]$, mean $0.998$; out of sample $[0.8000,1.1998]$, mean
-$0.9995$) and every scenario's daily minimum equals its reference energy (deviation $<10^{-14}$~kWh).
+with $\rho_t$ the reference capacity factor of day d1, $L^{max}=3$~kWh and $\Delta^{\ell}=1$~kWh as in Question~1. The
+disutility slopes are not uncertain. Joint scenarios are merged with the aligned rule (scenario $s$ takes draw $s$ of
+every member) and are equiprobable, $\pi_s=1/N$. The in-sample set has 50 scenarios (seed 1), of which the first $N$
+are used, so the sets are nested; the out-of-sample set has 100 scenarios (seed 1001), common to every model compared.
+The drawn $\theta$ stay within the bounds (in sample $[0.8005,1.1999]$, mean $0.998$; out of sample
+$[0.8000,1.1998]$, mean $0.9995$) and every scenario's daily minimum equals its reference energy (deviation
+$<10^{-14}$~kWh).
 
 \subsubsection{The risk-neutral model \texorpdfstring{$\mathcal{SDP}^{E}$}{SDP-E}}\label{sec:q3-model}
 
-$\mathcal{SDP}^{E}$ is the model $\mathcal{DP}^{BB+IR}$ of Question~2 in which the lower level, the meter and the
-payments are indexed by scenario, while the posted price vector $\boldsymbol{x}=(x_t)_{t\in\mathcal{T}}$ stays a
-single first-stage decision taken before $\theta$ is known. Only what changes is stated.
+$\mathcal{SDP}^{E}$ is the model $\mathcal{DP}$ of Question~2 with budget balance and individual rationality, in which
+the lower level, the meter and the payments are indexed by scenario, while the posted price vector
+$\boldsymbol{x}=(x_t)_{t\in\mathcal{T}}$ stays a single first-stage decision taken before $\theta$ is known. Only what
+changes is stated.
 
 \paragraph{Lower level.} For every $s\in\mathcal{S}$ and $i\in\mathcal{I}$, member $i$ solves its problem of
-Question~2 \eqref{eq:Q2-member} with the scenario data \eqref{eq:q3-scen}; its decisions $\boldsymbol{y}_{is}$
-(import, export, load, PV, battery) and its multipliers carry the index $s$. The problem is replaced by its KKT
-conditions \eqref{eq:Q2-kkt}, one system per member and per scenario, with the same big-M linearisation of the
-complementarity conditions. Its cost at the optimum is linearised by strong duality as in Question~2,
+Question~2 \eqref{eq:dp-lower} with the scenario data \eqref{eq:q3-scen}; its decisions $\mathbf{y}_{is}$
+(import, export, load, PV, battery) and its multipliers $\boldsymbol{\lambda}_{is}$ carry the index $s$. The problem is
+replaced by its KKT conditions \eqref{eq:dp-kkt-imp}, one system per member and per scenario, with the complementarity
+conditions linearised by big-M (binaries $\mathbf z_{is}$). Since a member buys and sells at the same price $x_t$, the
+implementation writes its exchange as one free net variable and its load as upward and downward shifts within their
+bounds: the same LP as \eqref{eq:dp-upper}, without the import/export split and without the bounds that cannot bind,
+which leaves 2\,672 binaries instead of the 3\,904 of Question~2. Its cost at the optimum is linearised by
+strong duality as in \eqref{eq:dp-sd},
 \begin{equation}
-  f_{is}(\boldsymbol{x}) = \sum_{t} x_t\,(q^{\mathrm{imp}}_{its}-q^{\mathrm{exp}}_{its})
-  + c^{L}_i \sum_t |l_{its}-l^{\mathrm{ref}}_{its}| + c^{PV}\sum_t g_{its}
+  f_{is}(\boldsymbol{x}) = \sum_{t} x_t\,(q^{imp}_{its}-q^{exp}_{its})
+  + c^{L}_i \sum_t |\ell_{its}-\ell^{ref}_{its}| + c^{PV}\sum_t g_{its}
   = D_{is}(\boldsymbol{x},\boldsymbol{\lambda}_{is}),\qquad \forall i,\,s, \label{eq:q3-sd}
 \end{equation}
 where $D_{is}$ is the dual objective of member $i$ in scenario $s$, linear in $\boldsymbol{x}$ and in the
 multipliers $\boldsymbol{\lambda}_{is}$ because $\theta$ only enters right-hand sides.
 
-\paragraph{Upper level.} For every scenario, the meter of Question~2 \eqref{eq:Q2-meter} holds with
-$P^{\mathrm{imp}}_{ts}$, $P^{\mathrm{exp}}_{ts}$ and the exceedance $e_{ts}$, and the cost paid to the DSO is
+\paragraph{Upper level.} For every scenario, the exact meter \eqref{eq:dp-meter} of Question~2 holds with the import
+$P^{imp}_{ts}$, the export $P^{exp}_{ts}$, the exceedance $e_{ts}$ and the binaries $z^{m}_{ts}$, $z^{e}_{ts}$, so that
+$e_{ts}=\max(0,P^{imp}_{ts}-\overline P^{DSO}_t)$ in every scenario. With the discounted tariffs $a$ and $b$ of Question~1, Eqs.~\eqref{eq:discounted_import_tariff}--\eqref{eq:discounted_export_tariff},
+the cost paid to the DSO is
 \begin{equation}
-  C^{DSO}_s=\sum_{t}\Big[p_t\,(P^{\mathrm{imp}}_{ts}-P^{\mathrm{exp}}_{ts})
-  +(1-\beta)\big(\tau^{\mathrm{imp}}(P^{\mathrm{imp}}_{ts}-e_{ts})+\tau^{\mathrm{exp}}P^{\mathrm{exp}}_{ts}\big)
-  +\alpha\,e_{ts}\Big],\qquad \forall s. \label{eq:q3-dso}
+  C^{DSO}_s=\sum_{t}\Big[p_t\,(P^{imp}_{ts}-P^{exp}_{ts})
+  +a\,(P^{imp}_{ts}-e_{ts})+b\,P^{exp}_{ts}
+  +\alpha\,e_{ts}\Big],\qquad \forall s, \label{eq:q3-dso}
 \end{equation}
-The manager minimises the expected community cost (the payments are internal transfers and cancel):
+where $\alpha=\alpha^{DSO}$ is the penalty per kWh above the cap. The manager minimises the expected community cost
+(the payments are internal transfers and cancel):
 \begin{align}
-  \min_{\boldsymbol{x},\,(\boldsymbol{y}_{is},\boldsymbol{\lambda}_{is},\boldsymbol{z}_{is})}\;
-  & \sum_{s\in\mathcal{S}}\pi_s\Big(C^{DSO}_s+\sum_{i\in\mathcal{I}}\big[c^{L}_i\textstyle\sum_t|l_{its}-l^{\mathrm{ref}}_{its}|+c^{PV}\sum_t g_{its}\big]\Big)
+  \min_{\boldsymbol{x},\,(\mathbf{y}_{is},\boldsymbol{\lambda}_{is},\mathbf{z}_{is})}\;
+  & \sum_{s\in\mathcal{S}}\pi_s\Big(C^{DSO}_s+\sum_{i\in\mathcal{I}}\big[c^{L}_i\textstyle\sum_t|\ell_{its}-\ell^{ref}_{its}|+c^{PV}\sum_t g_{its}\big]\Big)
   \label{eq:q3-obj}\\
   \text{s.t.}\;
-  & \sum_{s}\pi_s\Big(\sum_{i}\textstyle\sum_t x_t(q^{\mathrm{imp}}_{its}-q^{\mathrm{exp}}_{its})-C^{DSO}_s\Big)=0,
+  & \sum_{s}\pi_s\Big(\sum_{i}\textstyle\sum_t x_t(q^{imp}_{its}-q^{exp}_{its})-C^{DSO}_s\Big)=0,
   \label{eq:q3-bb}\\
   & \sum_{s}\pi_s\big(f_{is}(\boldsymbol{x})-C^{I}_{is}\big)\le 0,\qquad \forall i\in\mathcal{I},
   \label{eq:q3-ir}\\
-  & \text{lower-level KKT systems, meter \eqref{eq:Q2-meter}, } 0\le x_t\le 15,\qquad \forall s,\,t,\nonumber
+  & \text{lower-level KKT systems, meter \eqref{eq:dp-kkt-imp}, } 0\le x_t\le 15,\qquad \forall s,\,t,\nonumber
 \end{align}
-where $\boldsymbol{z}_{is}$ are the complementarity binaries and $C^{I}_{is}$ is the cost of member $i$ under its
-individual contract (model $\mathcal{I}$) in scenario $s$, the benchmark used in Question~2. Budget balance
-\eqref{eq:q3-bb} and individual rationality \eqref{eq:q3-ir} hold in expectation; the payments in
-\eqref{eq:q3-bb} are linearised by \eqref{eq:q3-sd}.
+where $C^{I}_{is}$ is the cost of member $i$ under its individual contract (model $\mathcal{I}$,
+Section~\ref{subsub:individual_contract}) in scenario $s$, the benchmark used in Question~2. Budget balance
+\eqref{eq:q3-bb} and individual rationality \eqref{eq:q3-ir} hold in expectation; the payments in \eqref{eq:q3-bb}
+are linearised by \eqref{eq:q3-sd}.
 
 \paragraph{Modelling choices.} The manager posts the prices before $\theta$ is realised and does not observe it, so
 $\boldsymbol{x}$ is a first-stage decision common to all scenarios, while the members react once they know their own
@@ -84,18 +106,18 @@ carry a surplus on one day over to a deficit on another. Likewise, IR in expecta
 manager: it accepts that a member may lose on some days, and it does not guarantee that every member is better off
 every day. The benchmark $C^{I}_{is}$ is the one of Question~2, so that the comparison isolates the effect of the
 uncertainty rather than of a change of benchmark; it is computed per scenario because a member's cost under its
-individual contract depends on its own profile, which it knows when it decides. Finally, the exact meter of
-Question~2 is kept: without its binaries, the community could import and export in the same hour, or report an
-exceedance larger than the real one, which inflates $C^{DSO}_s$ artificially and lets the equality
-\eqref{eq:q3-bb} be met by ``burning'' money instead of through the prices.
+individual contract depends on its own profile, which it knows when it decides. Finally, the meter is kept exact
+\eqref{eq:dp-meter}: without its binaries, the community could import and export in the same hour, or report an
+exceedance larger than the real one, which inflates $C^{DSO}_s$ artificially and lets the equality \eqref{eq:q3-bb}
+be met by ``burning'' money instead of through the prices.
 
 \paragraph{Class and size.} $\mathcal{SDP}^{E}$ is a mixed-integer linear program: the objective and the
 constraints are linear and the complementarity conditions bring binaries, so it is non-convex. It remains linear
 under uncertainty because $\theta$ enters only the right-hand sides (reference, bounds, daily minimum): the
 stationarity conditions keep the same form in every scenario and the dual objective in \eqref{eq:q3-sd} stays
 linear. Its size grows linearly in $N$ and in the members: per scenario, $77|\mathcal{I}|+30|\mathcal{I}^{PV}|+
-144|\mathcal{I}^{B}|+48$ binaries ($2\,672$ in the base case: one per bound that can be active, two per hour for the exact
-meter), $7\,256$ variables and $7\,296$ constraints, plus the 24 prices, the budget-balance constraint and the
+144|\mathcal{I}^{B}|+48$ binaries ($2\,672$ in the base case: one per bound that can be active, two per hour for the
+exact meter), $7\,256$ variables and $7\,296$ constraints, plus the 24 prices, the budget-balance constraint and the
 16 IR constraints; $N=10$ gives $26\,720$ binaries, $72\,584$ variables and $72\,977$ constraints.
 
 \paragraph{Implementation.} \texttt{src/pricing.py}, class \texttt{PricingModel} (one class for $\mathcal{DP}$ and
@@ -114,9 +136,9 @@ Question~2. Since $\rho_t^{\theta}$ is convex in $\theta$, the expected scenario
 scenarios: the expected daily energy exceeds the energy at $\theta=1$ (Jensen), so $\mathcal{DP}$ plans for less
 consumption than the members have on average.
 
-With one scenario at $\theta=1$, the model reproduces the three results of Question~2 to the reported precision:
-$372.162$ (cap only, equal to $\mathcal{C}$), $372.199$ (budget balance) and $373.782$ (budget balance and IR) DKK, at
-a gap of $10^{-4}$. For every price vector reported, re-solving each member's LP at the posted prices returns the
+With one scenario at $\theta=1$ and the MIP start of Section~\ref{sec:q3-model}, the model returns $372.162$ (cap
+only, equal to $\mathcal{C}$), $372.199$ (budget balance; 372.184 in Question 2, a difference within the $10^{-4}$ solver gap) and $373.782$
+(budget balance and IR) DKK, the values of Question~2. For every price vector reported, re-solving each member's LP at the posted prices returns the
 anticipated response (largest cost difference $10^{-8}$~DKK), and no dual big-M is active.
 
 \subsubsection{Evaluation protocol and metrics}\label{sec:q3-eval}
@@ -124,11 +146,11 @@ anticipated response (largest cost difference $10^{-8}$~DKK), and no dual big-M 
 Every price vector is evaluated in the same way, in sample and on the 100 out-of-sample scenarios
 (\texttt{src/q3\_evaluation.py}). For a scenario and fixed prices, (1) each member's LP gives its optimal cost
 $V_{is}$; (2) one community LP minimises the community cost over all members' schedules subject to the members'
-constraints, the meter and $f_{is}\le V_{is}+\delta$ for every member. Step (2) keeps only schedules each member
-would choose, and selects among them the combination best for the manager: the optimistic reading that the
-bilevel models assume, so that in-sample and out-of-sample results measure the same thing. Budget balance and IR
-are not imposed in the evaluation: they are outcomes. At $\theta=1$, the evaluation of the deterministic prices
-returns the objective of $\mathcal{DP}$.
+constraints, the meter and $f_{is}\le V_{is}+\delta^{ev}$ for every member, with $\delta^{ev}$ a small numerical
+tolerance. Step (2) keeps only schedules each member would choose, and selects among them the combination best for the
+manager: the optimistic reading that the bilevel models assume, so that in-sample and out-of-sample results measure
+the same thing. Budget balance and IR are not imposed in the evaluation: they are outcomes. At $\theta=1$, the
+evaluation of the deterministic prices returns the objective of $\mathcal{DP}$.
 
 The metrics are the daily community cost $C_s$ (cost paid to the DSO, disutility and PV cost; lower is better) and
 its components; the budget surplus $B_s$ (payments minus $C^{DSO}_s$; a deficit if negative); and the IR gain of
@@ -216,7 +238,9 @@ the cost. The gain is asymmetric (Figs.~\ref{fig:q3-cost}--\ref{fig:q3-vss}): on
 vectors give the same cost, while on the costly ones $N=10$ is clearly cheaper; it never loses more than 0.36~DKK on a
 scenario and gains up to 12.8~DKK. The 95\,\% quantile of the cost drops from 414.6 to 406.8~DKK and that of the
 penalty from 18.6 to 9.1~DKK, with an expected exceedance of 0.31 instead of 0.56~kWh: the value of the stochastic
-solution comes from the bad days, where the profiles are higher than declared. This confirms H2 and H3.
+solution comes from the bad days, where the profiles are higher than declared. This confirms H2 and H3, with one
+caveat: at $N=5$ the model has several price vectors with the same in-sample cost, and another of them reaches the
+$N=10$ outcome (Section~\ref{sec:q3-risk}), so the VSS at $N=5$ depends on the optimum the solver returns.
 
 \begin{figure}[htbp]
 \centering
@@ -238,7 +262,7 @@ without PV or battery, on 23 to 48\,\% of the scenarios, for losses of at most 2
 carries the congestion rent, and can only shift their load, which C3 (slope 1~DKK/kWh) does little. With $N=10$, the
 battery members gain more (C3\_B never loses, against 57\,\% of the days with $\mathcal{DP}$) while C3\_PV starts
 losing (15\,\%). This confirms H4: constraints imposed in expectation hold on average in sample, but they protect
-neither the manager nor the members day by day. Protecting against these violations is the object of the risk-averse
+neither the manager nor the members day by day. Protecting against these violations is the object of the risk-aware
 models of Section~\ref{sec:q3-risk}.
 
 \begin{figure}[htbp]
@@ -258,7 +282,7 @@ reference. The two curves meet at $N=10$.}
 \toprule
 $N$ & binaries & status & objective & best bound & gap (\%) & time (s)\\
 \midrule
-1 (DP, $\theta=1$) & 2\,672 & optimal & 373.80 & -- & 0.44 & 22\\
+1 ($\mathcal{DP}$, $\theta=1$) & 2\,672 & optimal & 373.80 & -- & 0.44 & 22\\
 1 & 2\,672 & time limit & 382.02 & 375.23 & 1.78 & 900\\
 2 & 5\,344 & optimal & 373.44 & 371.61 & 0.49 & 5\\
 3 & 8\,016 & optimal & 368.98 & 367.43 & 0.42 & 151\\
@@ -295,97 +319,122 @@ out to be favourable: another draw could change the conclusion at small $N$. Fin
 solution should grow with the uncertainty and with $\alpha$, which the recommendation to the manager in
 Section~\ref{sec:q3-risk} has to take into account.
 
-\subsection{Risk-aware pricing: protecting the price properties}
+% =====================================================================================================================
+\subsection[Risk-aware pricing]{Risk-aware pricing: protecting the price properties}
 \label{sec:q3-risk}
 
-\paragraph{Notation.} For a joint scenario $s$ with probability $\pi_s=1/N$, let
-$Z_s = K_s + \sum_i D_{i,s}$ be the community cost (DSO bill, disutility and PV cost),
-$B_s = \sum_i \Pi_{i,s} - K_s$ the manager's budget surplus and $\Phi_{i,s}$ member $i$'s total cost under the posted
-prices, compared with its outside option $J^{\mathrm{alone}}_{i,s}$ (individual contract $\mathcal I$, recomputed in each
-scenario). The money missing in scenario $s$ is
-\begin{equation}
-  V_s = \sum_{i} \big[\Phi_{i,s} - J^{\mathrm{alone}}_{i,s}\big]^+ + \big[-B_s\big]^+ ,
-  \label{eq:q3-viol}
-\end{equation}
-the sum of the members' individual-rationality (IR) losses and of the manager's deficit. A scenario is \emph{violated}
-when $V_s>0$.
+This section asks how the manager can protect budget balance and individual rationality, which
+$\mathcal{SDP}^{E}$ only enforces in expectation and which fail on 40 to 92\,\% of the out-of-sample days
+(Table~\ref{tab:q3-compare}), and what this protection costs.
 
-\paragraph{Models.} All variants share the structure of $\mathcal{SDP}^{E}$ (one price vector $x_t$, one KKT system per
-member and scenario, payments linearised by strong duality) and keep its constraints in expectation,
-$\sum_s\pi_s B_s = 0$ and $\sum_s \pi_s(\Phi_{i,s}-J^{\mathrm{alone}}_{i,s})\le 0\ \forall i$.
-Only what changes is stated; Table~\ref{tab:q3-risk-size} gives the size added to $\mathcal{SDP}^{E}$.
+\paragraph{Violation measure.} With the notation of Section~\ref{sec:q3-sdpe}, the budget surplus in scenario $s$ is
+$B_s=\sum_{i\in\mathcal I}\sum_{t}x_t\,(q^{imp}_{its}-q^{exp}_{its})-C^{DSO}_s$, linear through \eqref{eq:q3-sd}, and
+the community cost is $C_s = C^{DSO}_s+\sum_{i}\sum_t\big(c^L_i|\ell_{its}-\ell^{ref}_{its}|+c^{PV}g_{its}\big)$, the
+term of \eqref{eq:q3-obj}. We call \emph{money missing} in scenario $s$
+\begin{equation}
+  \Delta_s = \sum_{i\in\mathcal I}\big[f_{is}(\boldsymbol{x})-C^{I}_{is}\big]^+ + \big[-B_s\big]^+ ,\qquad \forall s\in\mathcal S,
+  \label{eq:q3r-viol}
+\end{equation}
+the sum of the members' IR losses and of the manager's deficit, in DKK. A scenario is \emph{violated} when $\Delta_s>0$.
+
+\paragraph{Models.} Every variant keeps $\mathcal{SDP}^{E}$ as it is (one price vector, one KKT system per member and
+scenario, payments linearised by strong duality, \eqref{eq:q3-bb} and \eqref{eq:q3-ir} in expectation) and changes the
+objective or adds constraints; Table~\ref{tab:q3r-size} gives what each adds.
 \begin{itemize}
-  \item $\mathcal{SDP}^{CVaR}$ (risk in the objective): $\min\,(1-w)\sum_s\pi_s Z_s + w\,\mathrm{CVaR}_{0.9}(Z)$ with the
-        Rockafellar--Uryasev form $\mathrm{CVaR}_{0.9}(Z)=\zeta+\frac{1}{0.1}\sum_s\pi_s u_s$, $u_s\ge Z_s-\zeta$, $u_s\ge0$.
-  \item $\mathcal{SDP}^{pen}$ (soft protection): $\min \sum_s\pi_s Z_s + \rho\sum_s\pi_s V_s$, with
-        $V_s$ linearised by $\sigma_{i,s}\ge \Phi_{i,s}-J^{\mathrm{alone}}_{i,s}$, $d_s\ge -B_s$, $\sigma,d\ge0$.
+  \item $\mathcal{SDP}^{CVaR}$ (tail of the cost): objective $(1-w)\sum_s\pi_s C_s + w\,\mathrm{CVaR}_{0.9}(C)$, with
+        $\mathrm{CVaR}_{0.9}(C)=\zeta+\frac{1}{0.1}\sum_s\pi_s u_s$, $u_s\ge C_s-\zeta$, $u_s\ge0$ (Rockafellar--Uryasev).
+  \item $\mathcal{SDP}^{pen}$ (expected money missing): objective $\sum_s\pi_s C_s + \gamma\sum_s\pi_s\Delta_s$, with
+        $\Delta_s=\sum_i\sigma_{is}+\sigma^B_s$, $\sigma_{is}\ge f_{is}-C^I_{is}$, $\sigma^B_s\ge -B_s$, $\sigma\ge0$.
   \item $\mathcal{SDP}^{CC}$ (frequency of violations, joint over members and hours):
-        $v_s=0 \Rightarrow \big(B_s\ge0 \text{ and } \Phi_{i,s}\le J^{\mathrm{alone}}_{i,s}\ \forall i\big)$,
-        $\sum_s\pi_s v_s\le\varepsilon$, $v_s\in\{0,1\}$ (indicator constraints, no big-M on money quantities).
-        $\mathcal{SDP}^{CC,IR}$ applies the chance constraint to IR only.
-  \item $\mathcal{SDP}^{CVaR\text{-}c}$ (magnitude of violations): $\mathrm{CVaR}_{1-\varepsilon}(V)\le\delta$, linearised as above.
-  \item $\mathcal{SDP}^{ES}$ (every scenario): $B_s=0$ and $\Phi_{i,s}\le J^{\mathrm{alone}}_{i,s}$ for all $i,s$.
+        $v_s=0\Rightarrow\big(B_s\ge0$ and $f_{is}\le C^I_{is}\ \forall i\big)$, $\sum_s\pi_s v_s\le\varepsilon$,
+        $v_s\in\{0,1\}$, written as indicator constraints so that no big-M is put on money quantities.
+        $\mathcal{SDP}^{CC,IR}$ applies it to IR only.
+  \item $\mathcal{SDP}^{CVaR\text{-}c}$ (magnitude of violations): $\mathrm{CVaR}_{1-\varepsilon}(\Delta)\le\delta$,
+        linearised as above.
+  \item $\mathcal{SDP}^{ES}$ (every scenario): $B_s=0$ and $f_{is}\le C^I_{is}$ for all $i$ and $s$.
 \end{itemize}
-Every variant is a MILP. $\varepsilon=1$, $w=0$, $\rho=0$ and a large $\delta$ give back $\mathcal{SDP}^{E}$;
-$\varepsilon=0$, $\delta=0$ and $\rho\to\infty$ give $\mathcal{SDP}^{ES}$.
+All variants are MILPs, non-convex for the same reason as $\mathcal{SDP}^{E}$; the additions are linear or indicator
+constraints. $w=0$, $\gamma=0$, $\varepsilon=1$ and a large $\delta$ give back $\mathcal{SDP}^{E}$; $\varepsilon=0$,
+$\delta=0$ and $\gamma\to\infty$ give $\mathcal{SDP}^{ES}$.
 
 \paragraph{Modelling choices.} The chance constraint is put on the price properties and not on the cap: the cap is soft,
-every kWh above it is paid $\alpha$ in $Z_s$, so its risk is already priced and hedged by the CVaR of $Z$. Only the
-deficit is constrained ($B_s\ge0$), because a deficit is what the manager must finance; a surplus can be returned.
-The joint version is chosen because the manager needs the prices to be acceptable to \emph{all} members on a given day.
+every kWh above it costs $\alpha$ in $C_s$, so its risk is already priced, and the CVaR of $C$ hedges it. Only the deficit
+is constrained ($B_s\ge0$ rather than $B_s=0$): a deficit must be financed by the manager, a surplus can be returned to the
+members. The joint version is chosen because the prices must be acceptable to \emph{all} members on a given day: one member
+who loses is enough to put the community at risk. $\mathcal{SDP}^{pen}$ is the soft counterpart of the chance constraint:
+it prices each missing DKK at $\gamma$ instead of forbidding it.
 
-\begin{table}[t]
+\begin{table}[htbp]
   \centering
-  \caption{Size of each variant as a function of the number of scenarios $N$ and of members $|\mathcal N|$
-  ($\mathcal{SDP}^{E}$: $2672\,N$ binaries for the 16 members, $13\,360$ at $N=5$).}
-  \label{tab:q3-risk-size}
+  \caption{What each variant adds to $\mathcal{SDP}^{E}$, as a function of the number of scenarios $N$ and of members
+  $|\mathcal I|$ ($\mathcal{SDP}^{E}$: $2\,672\,N$ binaries for the 16 members).}
+  \label{tab:q3r-size}
   \begin{tabular}{lll}
     \toprule
     Model & added variables & added constraints \\
     \midrule
-    $\mathcal{SDP}^{CVaR}$   & $N+1$ continuous            & $N$ \\
-    $\mathcal{SDP}^{pen}$    & $(|\mathcal N|+1)N$ continuous & $(|\mathcal N|+1)N$ \\
-    $\mathcal{SDP}^{CC}$     & $N$ binaries                & $(|\mathcal N|+1)N$ indicators $+1$ \\
-    $\mathcal{SDP}^{CC,IR}$  & $N$ binaries                & $|\mathcal N|N$ indicators $+1$ \\
-    $\mathcal{SDP}^{CVaR\text{-}c}$ & $(|\mathcal N|+2)N+1$ continuous & $(|\mathcal N|+2)N+1$ \\
-    $\mathcal{SDP}^{ES}$     & --                          & $(|\mathcal N|+1)N$ \\
+    $\mathcal{SDP}^{CVaR}$          & $N+1$ continuous                  & $N$ \\
+    $\mathcal{SDP}^{pen}$           & $(|\mathcal I|+1)N$ continuous    & $(|\mathcal I|+1)N$ \\
+    $\mathcal{SDP}^{CC}$            & $N$ binaries                      & $(|\mathcal I|+1)N$ indicators $+\,1$ \\
+    $\mathcal{SDP}^{CC,IR}$         & $N$ binaries                      & $|\mathcal I|N$ indicators $+\,1$ \\
+    $\mathcal{SDP}^{CVaR\text{-}c}$ & $(|\mathcal I|+2)N+1$ continuous  & $(|\mathcal I|+2)N+1$ \\
+    $\mathcal{SDP}^{ES}$            & --                                & $(|\mathcal I|+1)N$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\paragraph{Validation and expected ordering.} On a two-member community (two scenarios, where every limit case solves to
-optimality) the variants reproduce the expected limits: $w=0$, $\varepsilon=1$, $\rho=0$ and $\delta=10^4$ give the
-objective of $\mathcal{SDP}^{E}$ (51.542~DKK), $\varepsilon=0$, $\delta=0$ and $\rho=20$ that of $\mathcal{SDP}^{ES}$
-(51.866~DKK), and one scenario at $\theta=1$ gives $\mathcal{DP}$ (57.186~DKK); every anticipated response is verified to be
-the member's true best response (largest gap $10^{-13}$~DKK). Since each protection adds a constraint or a non-negative term,
-we expected the in-sample expected costs to be ordered
-$\mathcal{SDP}^{E} \le \mathcal{SDP}^{pen}(\rho),\ \mathcal{SDP}^{CVaR}(w) \le \mathcal{SDP}^{CC,IR}(\varepsilon) \le \mathcal{SDP}^{CC}(\varepsilon)\le \mathcal{SDP}^{ES}$,
-the gaps growing as the protection tightens. The solved models follow this order (Table~\ref{tab:q3-risk-results}).
+\paragraph{Validation.} On a two-member community with two scenarios, where every variant solves to optimality, the limit
+cases are reproduced: $w=0$, $\gamma=0$, $\varepsilon=1$ and $\delta=10^4$ give the objective of $\mathcal{SDP}^{E}$
+(51.542~DKK), $\varepsilon=0$, $\delta=0$ and $\gamma=20$ that of $\mathcal{SDP}^{ES}$ (51.866~DKK), and one scenario at
+$\theta=1$ gives $\mathcal{DP}$ (57.186~DKK). Every anticipated response is the member's true best response at the posted
+prices (largest gap $10^{-13}$~DKK).
+
+\paragraph{Hypotheses.} Continuing H1--H5, we stated before observing the results:
+\begin{description}
+  \item[H6] The in-sample expected costs are ordered $\mathcal{SDP}^{E}\le\mathcal{SDP}^{pen},\mathcal{SDP}^{CVaR}
+        \le\mathcal{SDP}^{CC,IR}\le\mathcal{SDP}^{CC}\le\mathcal{SDP}^{ES}$, since each protection adds a constraint or a
+        non-negative term, and the gaps grow as the protection tightens.
+  \item[H7] $\mathcal{SDP}^{CVaR}$ lowers the tail of the cost out of sample for a small increase of its mean.
+  \item[H8] The chance constraint meets its target in sample but not out of sample: with $N=5$ a scenario approximation
+        guarantees nothing on unseen days.
+  \item[H9] Protection is worth more when the penalty $\alpha$ is high and the members are uncertain (small $\kappa$).
+\end{description}
 
 \begin{table*}[t]
   \centering
-  \caption{Risk-aware variants on the base case ($N=5$, 100 common out-of-sample scenarios). In sample: what the model
-  targets; out of sample: what its prices achieve. Costs in DKK/day; $P(\cdot)$ = share of days; ``short.'' = $V_s$,
-  eq.~\eqref{eq:q3-viol}. Time limit 1200--2400~s on 8 cores.}
-  \label{tab:q3-risk-results}
+  \caption{Risk-aware variants on the base case ($N=5$; 100 common out-of-sample days, seed 1001). In sample: the first
+  five in-sample scenarios (seed 1), what the model targets; out of sample: what its prices achieve. Costs in DKK/day;
+  $P(\cdot)$: share of days; $\Delta$: money missing \eqref{eq:q3r-viol}. Rows $\mathcal{DP}$ and $\mathcal{SDP}^{E}$: runs
+  of Section~\ref{sec:q3-sdpe} (Gurobi 14, 10 threads); other rows: Gurobi 13 on the DTU HPC (8 cores), time limit
+  1200--3600~s, started from the $\mathcal{SDP}^{E}$ prices. $\mathcal{SDP}^{E}$ (re-solve): the same model solved again
+  in the study of Table~\ref{tab:q3r-grid}, which returns another in-sample optimum. Bold: best value of the column.}
+  \label{tab:q3r-results}
   \setlength{\tabcolsep}{3pt}
   \resizebox{\textwidth}{!}{%
   \begin{tabular}{l c r r | r c | r r c c r r r}
     \toprule
      & & & & \multicolumn{2}{c|}{in sample} & \multicolumn{7}{c}{out of sample} \\
-    Model & param. & time (s) & gap & $E[Z]$ & $P$(IR viol.) & $E[Z]$ & CVaR$_{90}[Z]$ & $P$(deficit) & $P$(IR viol.) & $E$[short.] & CVaR$_{90}$[short.] & $E$[penalty] \\
+    Model & param. & time (s) & gap & $E[C]$ & $P$(IR viol.) & $E[C]$ & CVaR$_{90}[C]$ & $P$(deficit) & $P$(IR viol.) & $E[\Delta]$ & CVaR$_{90}[\Delta]$ & $E$[penalty] \\
     \midrule
     $\mathcal{DP}$          & $\theta=1$       &   22 & 0.4\% & 372.03 & 0.80 & 380.43 & 418.09 & 0.54 & 0.91 & 6.78 & 23.08 & 5.61 \\
     $\mathcal{SDP}^{E}$     & --               &  846 & 0.4\% & 371.50 & 0.80 & 380.20 & 426.56 & 0.59 & 0.92 & 6.85 & 31.64 & 5.75 \\
+    $\mathcal{SDP}^{E}$ (re-solve) & --        &   -- & --    & 371.50 & 0.80 & \textbf{378.29} & \textbf{409.24} & -- & 0.92 & 4.93 & -- & \textbf{3.06} \\
     $\mathcal{SDP}^{CVaR}$  & $w=0.25,\,0.5$   &    6 & 0.5\% & 371.50 & 0.80 & 380.20 & 426.56 & 0.59 & 0.92 & 6.85 & 31.64 & 5.75 \\
     $\mathcal{SDP}^{CVaR}$  & $w=1$            & 1200 & 0.5\% & 371.50 & 0.80 & 380.20 & 426.56 & 0.59 & 0.85 & 6.69 & 31.51 & 5.75 \\
-    $\mathcal{SDP}^{pen}$   & $\rho=0.5$       & 1200 & 0.6\% & 371.50 & 0.80 & 380.20 & 426.58 & 0.59 & 0.86 & 6.73 & 31.58 & 5.76 \\
-    $\mathcal{SDP}^{pen}$   & $\rho=1$         & 1200 & 0.9\% & 371.50 & 0.80 & \textbf{378.29} & \textbf{409.24} & 0.59 & 0.86 & 4.81 & 14.35 & \textbf{3.06} \\
-    $\mathcal{SDP}^{pen}$   & $\rho=2$         & 1200 & 1.4\% & 371.50 & 0.80 & \textbf{378.29} & \textbf{409.24} & 0.52 & 0.85 & \textbf{4.50} & \textbf{13.79} & \textbf{3.06} \\
-    $\mathcal{SDP}^{pen}$   & $\rho=5$         & 1200 & 2.2\% & 372.03 & 0.80 & 380.43 & 418.09 & 0.47 & 0.72 & 5.65 & 21.19 & 5.61 \\
-    $\mathcal{SDP}^{pen}$   & $\rho=10$        & 1200 & 3.4\% & 372.03 & 0.80 & 380.43 & 418.09 & 0.44 & 0.72 & 5.50 & 20.85 & 5.61 \\
+    $\mathcal{SDP}^{pen}$   & $\gamma=0.5$     & 1200 & 0.6\% & 371.50 & 0.80 & 380.20 & 426.58 & 0.59 & 0.86 & 6.73 & 31.58 & 5.76 \\
+    $\mathcal{SDP}^{pen}$   & $\gamma=1$       & 1200 & 0.9\% & 371.50 & 0.80 & \textbf{378.29} & \textbf{409.24} & 0.59 & 0.86 & 4.81 & 14.35 & \textbf{3.06} \\
+    $\mathcal{SDP}^{pen}$   & $\gamma=2$       & 1200 & 1.4\% & 371.50 & 0.80 & \textbf{378.29} & \textbf{409.24} & 0.52 & 0.85 & \textbf{4.50} & \textbf{13.79} & \textbf{3.06} \\
+    $\mathcal{SDP}^{pen}$   & $\gamma=5$       & 1200 & 2.2\% & 372.03 & 0.80 & 380.43 & 418.09 & 0.47 & 0.72 & 5.65 & 21.19 & 5.61 \\
+    $\mathcal{SDP}^{pen}$   & $\gamma=10$      & 1200 & 3.4\% & 372.03 & 0.80 & 380.43 & 418.09 & \textbf{0.44} & 0.72 & 5.50 & 20.85 & 5.61 \\
     $\mathcal{SDP}^{CC,IR}$ & $\varepsilon=0.2,\,0$ & 2400 & 1.5\% & 375.64 & \textbf{0.00} & 386.60 & 435.33 & 0.58 & \textbf{0.30} & 9.20 & 36.62 & 13.37 \\
     \midrule
+    \multicolumn{13}{l}{\emph{$N=10$ (nested in-sample set, same out-of-sample days)}} \\
+    $\mathcal{SDP}^{E}$     & --               & 3600 & 0.6\% & 378.19 & 0.80 & 378.29 & 409.24 & 0.40 & 0.85 & 3.80 & 12.23 & 3.06 \\
+    $\mathcal{SDP}^{pen}$   & $\gamma=1,\,2$   & 2400 & 1.2--1.8\% & 378.19 & 0.80 & 378.29 & 409.24 & 0.40 & 0.86 & 3.82 & 12.25 & 3.06 \\
+    $\mathcal{SDP}^{pen}$   & $\gamma=5$       & 2400 & 3.3\% & 378.19 & 0.80 & 378.29 & 409.24 & \textbf{0.32} & 0.84 & \textbf{3.23} & \textbf{10.68} & 3.06 \\
+    $\mathcal{SDP}^{CC,IR}$ & $\varepsilon\in\{0.3,0.2,0.1,0\}$ & 3600 & \multicolumn{10}{l}{no feasible point found} \\
+    \midrule
+    \multicolumn{13}{l}{\emph{$N=5$, no solution or no effect}} \\
     $\mathcal{SDP}^{CC,IR}$ & $\varepsilon=0.4$ & 2400 & \multicolumn{10}{l}{no feasible point found} \\
     $\mathcal{SDP}^{CC}$    & $\varepsilon\in\{0.4,0.2,0\}$ & 1800 & \multicolumn{10}{l}{no feasible point found (also at $N=10$)} \\
     $\mathcal{SDP}^{CVaR\text{-}c}$ & $\delta=5$ & 320 & \multicolumn{10}{l}{constraint not binding: identical to $\mathcal{SDP}^{E}$} \\
@@ -395,86 +444,151 @@ the gaps growing as the protection tightens. The solved models follow this order
   \end{tabular}}
 \end{table*}
 
-\paragraph{Tractability: the budget cannot be protected day by day.} Every formulation that asks for no deficit in (almost)
-every scenario -- $\mathcal{SDP}^{CC}$ for all $\varepsilon$, $\mathcal{SDP}^{CVaR\text{-}c}$ with $\delta\le2$ and
-$\mathcal{SDP}^{ES}$ -- returns no feasible point within 30--60~min, while $\mathcal{SDP}^{E}$ solves in 14~min and the
-best bound of these runs never moves above that of $\mathcal{SDP}^{E}$. The starting prices of $\mathcal{SDP}^{E}$ violate the
-budget in 60\% of the in-sample days, and a single price vector must balance the budget in each of them at once. Restricting
-the chance constraint to IR ($\mathcal{SDP}^{CC,IR}$) makes the problem solvable. We therefore read these runs as evidence
-that a uniform price cannot (or, within our limits, could not) guarantee budget balance scenario by scenario; only
-expectation-level budget balance is attainable.
+\paragraph{The budget cannot be protected day by day.} Every formulation that forbids a deficit in (almost) every
+scenario, $\mathcal{SDP}^{CC}$ for every $\varepsilon$, $\mathcal{SDP}^{CVaR\text{-}c}$ with $\delta\le2$ and
+$\mathcal{SDP}^{ES}$, returns no feasible point in 30 to 60~min, while $\mathcal{SDP}^{E}$ solves in 14~min
+(Table~\ref{tab:q3r-results}). The $\mathcal{SDP}^{E}$ prices, from which these runs start, are in deficit on 60\,\% of
+the in-sample days, and one price vector would have to balance the budget on each of them at once; the best bound of
+these runs never rises above that of $\mathcal{SDP}^{E}$, so we cannot prove infeasibility, only that none of our runs
+found such a price. Restricted to IR, the chance constraint is solvable at $N=5$ (40~min, gap 1.5\,\%) but not at $N=10$,
+for any $\varepsilon$, although $\mathcal{SDP}^{E}$ and $\mathcal{SDP}^{pen}$ solve with the same 26\,720 complementarity
+binaries: the $N$ binaries $v_s$ couple the scenarios through $\sum_s\pi_s v_s\le\varepsilon$ and the starting prices
+violate IR in most scenarios, so the solver has no feasible point to improve. H6 is confirmed on the models that solve
+($371.50\le371.50\le375.64$), and the stricter end of the order is beyond reach: with a uniform price, budget balance can
+only be imposed in expectation.
 
-\paragraph{A risk-averse objective has nothing to act on.} $\mathcal{SDP}^{CVaR}$ returns the dispatch of $\mathcal{SDP}^{E}$ for
-every $w$ ($w=0.25$ and $0.5$ are proven optimal in 6~s from the $\mathcal{SDP}^{E}$ start). With $N=5$, CVaR$_{90}$ in sample is
-the worst of the five scenarios, and the $\mathcal{SDP}^{E}$ dispatch already minimises it. Since $Z_s$ depends on the prices
-only through the dispatch, the remaining freedom in $x_t$ only moves money between members: at $w=1$ the community cost is
-unchanged but the IR-violation frequency drops from 92\% to 85\%.
+\paragraph{A risk-averse objective has nothing to act on.} $\mathcal{SDP}^{CVaR}$ returns the dispatch of
+$\mathcal{SDP}^{E}$ for every $w$ (Figure~\ref{fig:q3r-sensitivity}, left), which rejects H7. With $N=5$,
+$\mathrm{CVaR}_{0.9}$ in sample is the cost of the worst of the five scenarios, and the $\mathcal{SDP}^{E}$ dispatch
+already minimises it. Since $C_s$ depends on the prices only through the dispatch, the remaining freedom in $x_t$ only
+moves money between the members and the manager: at $w=1$ the cost is unchanged and the share of days with a member
+worse off falls from 92\,\% to 85\,\%.
 
-\paragraph{Penalising violations selects more robust prices.} With $\rho=1$--$2$, $\mathcal{SDP}^{pen}$ keeps the in-sample
-expected cost of $\mathcal{SDP}^{E}$ (371.50~DKK): it picks another optimum of the same problem. Out of sample these prices are
-better on every metric (Figure~\ref{fig:q3r-sensitivity}): the expected cost falls by 1.9~DKK/day, its CVaR$_{90}$ by
-17.3~DKK/day ($-4\%$), the expected money missing by 30--34\% and its tail by 55--56\%. The gain comes from the cap: the
-expected penalty paid to the DSO drops from 5.75 to 3.06~DKK/day ($-47\%$). Prices that leave less money missing in the
-in-sample days also send a stronger signal in the congested hours, which limits the exceedance on the unseen days of high
-consumption. For $\rho\ge5$ the solver stops on the dispatch of $\mathcal{DP}$ (same costs) with fewer IR violations
-(72\% of the days) but gaps of 2--3\%; we do not interpret these points further.
-
-\paragraph{Protecting the members costs the community.} Figure~\ref{fig:q3r-tradeoff} places every model in the plane
-(cost, violations). $\mathcal{SDP}^{CC,IR}$ meets its target in sample (no member loses in
-any of the five scenarios) for 4.1~DKK/day more. Out of sample it cuts the share of days on which a member loses from 92\% to
-30\%: C3 and C3\_B never lose, C1 drops from 23\% to 8\% of the days and C2 from 39\% to 23\%
-(Figure~\ref{fig:q3r-members}). The price is paid by the community and the manager: the expected cost rises by 6.4~DKK/day,
-the penalty paid to the DSO more than doubles (13.37 against 5.75~DKK/day) and the average deficit grows from 4.5 to
-7.0~DKK/day. The in-sample guarantee does not carry over: with five scenarios, members still lose on 30\% of the unseen days,
-which is the expected behaviour of a scenario approximation with a small $N$.
-
-\paragraph{What drives the tail.} The ten most expensive out-of-sample days of $\mathcal{SDP}^{E}$ are days on which many
-members consume more than declared ($\theta<1$), the rigid ones in particular (C4 rows, Figure~\ref{fig:q3r-worst}). The tail
-is a collective over-consumption of inflexible members, not the deviation of a single member, which is why no member-specific
-protection removes it.
-
-\paragraph{Reliability of the comparisons.} Out-of-sample costs are exact for the prices returned, but the solver returns one
-of many near-optimal price vectors (gaps 0.4--1.5\%, i.e.\ 1.5--5.6~DKK/day). Re-solving $\mathcal{SDP}^{E}$ with a 900~s limit in
-the recommendation study gives a value of the stochastic solution of 2.27~DKK/day against 0.23~DKK/day here. Differences in
-expected cost below about 2~DKK/day are therefore within this solver variability; the differences in the tail and in the
-violation metrics (17~DKK/day of CVaR, 30--60~percentage points of violations) are well above it. Note also that at $N=5$
-$\mathcal{SDP}^{E}$ does not beat $\mathcal{DP}$ out of sample: same mean, worse tail (426.6 against 418.1~DKK/day).
-
-\paragraph{Recommendation to the manager.}
-% TODO: complete with the SDP^pen grid (alpha x kappa) once it has run.
-(i) When the members are predictable (large $\kappa$), the value of the stochastic solution vanishes (2.27, 0.46 and 0~DKK/day
-for $\kappa=2$, 8 and 32 at $\alpha=10$): the deterministic prices are sufficient. (ii) Under the base uncertainty, a
-moderate penalty on the money missing ($\mathcal{SDP}^{pen}$, $\rho\approx1$--$2$) is the best choice: same in-sample cost,
-lower expected cost, a much thinner tail and fewer violations. (iii) If keeping every member is the priority, the chance
-constraint on IR protects the inflexible members at about 6~DKK/day for the community and a larger deficit, which the
-manager must finance (e.g.\ with a fixed membership fee). (iv) A CVaR objective brings nothing here, and day-by-day budget
-balance is not attainable with a uniform price. (v) Penalty level: [to be completed from the $\alpha\times\kappa$ grid].
-
-% Figures (results/q3/figures/)
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/q3r_tradeoff.pdf}
-  \caption{What protection costs and what it buys, out of sample: expected community cost against the share of days on
-  which a member loses (left) and on which the manager is in deficit (right). $\mathcal{SDP}^{pen}$ with $\rho=1$--$2$ is
-  the only model below $\mathcal{SDP}^{E}$; $\mathcal{SDP}^{CC,IR}$ buys a third of the IR violations for 6.4~DKK/day.}
-  \label{fig:q3r-tradeoff}
-\end{figure}
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/q3r_sensitivity.pdf}
-  \caption{Expected cost, CVaR$_{90}$ of the cost and share of violated days against the protection parameter of each
-  family, in sample (targeted, dashed) and out of sample (achieved, solid).}
+  \includegraphics[width=0.92\linewidth]{figures/q3r_sensitivity}
+  \caption{Sensitivity of each risk-aware model to its protection parameter ($N=5$): expected cost, CVaR$_{90}$ of the
+  cost and share of days with at least one member worse off than under $\mathcal I$, in sample (targeted, hollow, dashed)
+  and out of sample (achieved, filled). Dotted: $\mathcal{DP}$ and $\mathcal{SDP}^{E}$ out of sample; grey line: target
+  $\varepsilon$.}
   \label{fig:q3r-sensitivity}
 \end{figure}
-\begin{figure}[t]
+
+\paragraph{In-sample optima are not unique, and they do not generalise equally.} With $N=5$, $\mathcal{SDP}^{E}$ has
+several price vectors with the same in-sample cost (371.50~DKK/day). The run of Section~\ref{sec:q3-sdpe} returns one
+that costs 380.20~DKK/day out of sample with a CVaR$_{90}$ of 426.56; solving the same model again returns one with
+378.29 and 409.24, the outcome of $\mathcal{SDP}^{E}$ at $N=10$. The second sends a stronger signal in the capped hours
+and nearly halves the cap penalty paid (3.06 against 5.75~DKK/day). The VSS at $N=5$ is therefore 0.23 or 2.27~DKK/day
+depending on the optimum returned, and, with gaps of 0.4--1.5\,\% (1.5--5.6~DKK/day), differences in expected cost below
+about 2~DKK/day are not conclusive at this $N$. The results below rely on differences in violations, and at $\alpha=20$
+in cost, well above this level.
+
+\paragraph{Penalising the money missing selects the robust optimum at no cost.} With $\gamma=1$--$2$,
+$\mathcal{SDP}^{pen}$ keeps the in-sample cost of $\mathcal{SDP}^{E}$ and returns its robust optimum in every run ($N=5$,
+the grid below, $N=10$): the penalty breaks the tie between in-sample-equivalent prices in favour of those that miss
+less money. Against that optimum it lowers the money missing from 4.93 to 4.50~DKK/day and the days with a member worse
+off from 92\,\% to 85\,\%, for the same cost. At $N=10$, $\gamma=5$ cuts the days in deficit from 40\,\% to 32\,\% and the
+money missing by 15\,\%, again at the same cost, and the manager ends with an average surplus of 1.08~DKK/day. For
+$\gamma\ge5$ at $N=5$ the solver stops on the dispatch of $\mathcal{DP}$ at gaps of 2--3\,\%; we do not interpret these
+points.
+
+\paragraph{Protecting the members costs the community.} $\mathcal{SDP}^{CC,IR}$ meets its target in sample (no member
+loses in any of the five scenarios) for 4.1~DKK/day more. Out of sample it cuts the days on which a member loses from
+92\,\% to 30\,\% (Figure~\ref{fig:q3r-tradeoff}): C3 and C3\_B never lose, C1 drops from 23\,\% to 8\,\% of the days and
+C2 from 39\,\% to 23\,\% (Figure~\ref{fig:q3r-members}). The community and the manager pay for it: the expected cost
+rises by 6.4~DKK/day (8.3 against the robust optimum), the cap penalty more than doubles (13.37 against 5.75~DKK/day)
+and the average deficit grows from 4.5 to 7.0~DKK/day. To keep the members whole, the prices must lower their bills in
+the capped hours, which weakens the signal and lets the community exceed the cap. $\varepsilon=0.2$ and $\varepsilon=0$
+give the same prices: with $N=5$, $\varepsilon$ only counts whole scenarios ($\pi_s=0.2$), and the $\varepsilon=0.2$
+solution violates none. As H8 predicted, the guarantee does not carry over: members still lose on 30\,\% of the unseen
+days. For a convex program, the scenario approach would need about
+$\frac{2}{\varepsilon}\big(\ln\frac{1}{\beta^{sc}}+24\big)\approx270$ scenarios to guarantee $\varepsilon=0.2$ with
+confidence $1-\beta^{sc}=95\,\%$ over the 24 prices; our problem is not convex, so this is only an order of magnitude,
+but it is far beyond the $N$ we can solve.
+
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.8\linewidth]{figures/q3r_ir_members.pdf}
-  \caption{Share of out-of-sample days on which each member loses against its individual contract.}
+  \includegraphics[width=\linewidth]{figures/q3r_tradeoff}
+  \caption{What protection costs and what it buys, out of sample ($N=5$): expected community cost against the share of
+  days on which a member loses (left) and on which the manager is in deficit (right); lower left is better.}
+  \label{fig:q3r-tradeoff}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{figures/q3r_ir_members}
+  \caption{Share of the 100 out-of-sample days on which each member loses against $\mathcal I$ (members that never lose
+  are not shown; models with the same outcome as $\mathcal{SDP}^{E}$ are omitted). The chance constraint on IR protects
+  the inflexible members C3 and C3\_B entirely.}
   \label{fig:q3r-members}
 \end{figure}
-\begin{figure}[t]
+
+\paragraph{What drives the tail.} The ten most expensive out-of-sample days of $\mathcal{SDP}^{E}$ are days on which many
+members, the rigid C4 ones in particular, consume more than declared ($\theta<1$, Figure~\ref{fig:q3r-worst} in the
+appendix). The tail is a collective over-consumption, not the deviation of one member, which is why no member-specific
+protection removes it.
+
+\paragraph{When is protection worth it?} Table~\ref{tab:q3r-grid} varies the penalty $\alpha$ and the concentration
+$\kappa$ of the law of $\theta$ (2: uniform; 32: $\theta$ close to 1), one at a time around the base case, with a new
+out-of-sample set for each $\kappa$ (Figure~\ref{fig:q3r-recommendation} in the appendix).
+\begin{itemize}
+  \item \emph{The value of modelling the uncertainty vanishes with predictable members}: the VSS is 2.27, 0.46 and
+        0.00~DKK/day for $\kappa=2$, 8 and 32 at $\alpha=10$. At $\kappa=32$ all models cost the same, but
+        $\mathcal{SDP}^{CVaR}$ and $\mathcal{SDP}^{pen}$ lower the days with a member worse off from 95\,\% to 60\,\% and
+        50\,\%.
+  \item \emph{A low penalty makes the models equivalent}: at $\alpha=5$ all reach 381.51~DKK/day, and only
+        $\mathcal{SDP}^{pen}$ changes something (members worse off on 60\,\% of the days instead of 76\,\%).
+  \item \emph{A high penalty makes the protection pay}: at $\alpha=20$, $\mathcal{DP}$, $\mathcal{SDP}^{E}$ and
+        $\mathcal{SDP}^{CVaR}$ share one outcome (382.91 and 434.13~DKK/day), while $\mathcal{SDP}^{pen}$ costs
+        6.1~DKK/day less in expectation and 29.8 less in the tail, pays no cap penalty out of sample (7.09 for the
+        others), and cuts the days with a member worse off from 77\,\% to 41\,\% and the money missing from 9.5 to
+        1.5~DKK/day. Penalising the money missing keeps the prices away from the exceedance that the other models accept
+        in the five scenarios they see, and that costs 20~DKK/kWh on the days they do not see.
+\end{itemize}
+H9 is confirmed for the penalty; for the uncertainty, the value of $\mathcal{SDP}^{E}$ over $\mathcal{DP}$ grows with it,
+but the benefit of $\mathcal{SDP}^{pen}$ on the violations remains when the members are predictable.
+
+\begin{table}[htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{figures/q3r_worst_scenarios.pdf}
-  \caption{The ten most expensive out-of-sample days of $\mathcal{SDP}^{E}$ and the draws $\theta$ behind them.}
-  \label{fig:q3r-worst}
-\end{figure}
+  \caption{Out-of-sample outcome against the penalty $\alpha$ and the uncertainty $\kappa$ ($N=5$, time limit
+  900--1800~s). $E[C]$ and CVaR$_{90}[C]$ in DKK/day; IR: share of days with a member worse off than under $\mathcal I$.
+  $\mathcal{SDP}^{CVaR}$ ($w=0.5$) has the cost of $\mathcal{SDP}^{E}$ in every cell. All models are re-solved with the
+  price bound $\max(15,\max_t p_t+\alpha+1)$ needed at $\alpha=20$, so $\mathcal{DP}$ returns another of its optima than
+  in Table~\ref{tab:q3r-results} (380.56 instead of 380.43~DKK/day at $\alpha=10$).}
+  \label{tab:q3r-grid}
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{cc | rrr | rrr | rrrr}
+    \toprule
+    & & \multicolumn{3}{c|}{$E[C]$} & \multicolumn{3}{c|}{CVaR$_{90}[C]$} & \multicolumn{4}{c}{IR violated} \\
+    $\alpha$ & $\kappa$ & $\mathcal{DP}$ & $\mathcal{SDP}^{E}$ & $\mathcal{SDP}^{pen}$ & $\mathcal{DP}$ & $\mathcal{SDP}^{E}$ & $\mathcal{SDP}^{pen}$
+    & $\mathcal{DP}$ & $\mathcal{SDP}^{E}$ & $\mathcal{SDP}^{CVaR}$ & $\mathcal{SDP}^{pen}$ \\
+    \midrule
+     5 &  2 & 381.51 & 381.51 & 381.51 & 418.81 & 418.81 & 418.81 & 0.83 & 0.76 & 0.76 & \textbf{0.60} \\
+    10 &  2 & 380.56 & 378.29 & 378.29 & 418.09 & 409.24 & 409.24 & 0.98 & 0.92 & 0.92 & \textbf{0.86} \\
+    10 &  8 & 375.15 & 374.69 & 374.69 & 390.00 & 387.28 & 387.28 & 0.91 & 0.78 & 0.78 & \textbf{0.68} \\
+    10 & 32 & 374.63 & 374.63 & 374.63 & 383.70 & 383.70 & 383.70 & 0.89 & 0.95 & 0.60 & \textbf{0.50} \\
+    20 &  2 & 382.91 & 382.91 & \textbf{376.78} & 434.13 & 434.13 & \textbf{404.36} & 0.77 & 0.77 & 0.93 & \textbf{0.41} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{Recommendation to the manager.}
+(i) Post the prices of $\mathcal{SDP}^{pen}$ with $\gamma\approx1$--$2$ DKK per DKK missing. In every experiment it costs
+no more than $\mathcal{SDP}^{E}$, misses less money, picks the robust optimum when several prices are equivalent in
+sample, and its value grows with the penalty: at $\alpha=20$ it saves 6~DKK/day in expectation and 30~DKK/day in the
+tail.
+(ii) With a low penalty ($\alpha\le5$) or predictable members ($\kappa\ge32$), the deterministic prices of $\mathcal{DP}$
+cost as little: modelling the uncertainty then serves the members, not the community cost.
+(iii) If no member may leave, the chance constraint on IR protects the inflexible members for 6--8~DKK/day and a larger
+deficit, which the manager must finance (for instance with a fixed membership fee). It is tractable only with five
+scenarios, where its guarantee is weak (30\,\% of unseen days still violated); $\mathcal{SDP}^{pen}$ with a larger
+$\gamma$ is the tractable way to trade cost for fewer violations.
+(iv) A CVaR objective changes nothing on the cost here, and with a uniform price budget balance can only be guaranteed in
+expectation.
+(v) Use at least $N=10$ scenarios: at $N=5$ the solver may return prices that fit the sample and generalise poorly.
+
+% =====================================================================================================================
+% APPENDIX BLOCK - put these two figures in the report's appendix (they are referenced above).
+% Move these two figures to the appendix.
+% =====================================================================================================================
