@@ -617,49 +617,7 @@ in the community than alone if $J_i^{\mathcal{C},\lambda}\le J_i^{\mathcal{I}}$ 
 contract) or $J_i^{\mathcal{C},\lambda}\le J_i^{\mathcal{R}}$ (it would otherwise sign nothing): this is individual
 rationality, measured against both alternatives.
 
-\begin{table}[H]
-    \centering
-    \caption{Dual settlement of $\mathcal{C}$ by consumer type (4 members each). Gain $=J_i^{X}-J_i^{\mathcal{C},\lambda}$
-    in DKK/day, averaged over the type; negative: the member loses by joining the community.}
-    \label{tab:dual_settlement}
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{|l|c|c|c|c|}
-        \hline
-        \textbf{Type} & \textbf{Gain vs $\mathcal{I}$} & \textbf{Losers vs $\mathcal{I}$}
-        & \textbf{Gain vs $\mathcal{R}$} & \textbf{Losers vs $\mathcal{R}$} \\ \hline
-        Load only (Ci)        & $-6.47$  & 3 & $-18.52$ & 4 \\ \hline
-        Battery (Ci\_B)    & $-12.44$ & 4 & $-14.38$ & 4 \\ \hline
-        PV (Ci\_PV)       & $+1.97$  & 1 & $-2.86$  & 3 \\ \hline
-        PV + battery (Ci\_PVB) & $+3.00$ & 0 & $+1.34$ & 2 \\ \hline
-        \textbf{All 16 members}     & $\mathbf{-3.49}$ & \textbf{8} & $\mathbf{-8.61}$ & \textbf{13} \\ \hline
-    \end{tabular}
-\end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.9\linewidth]{figures/F6_settlement_IR_budget.png}
-    \caption{Dual settlement of $\mathcal{C}$: gain of each member against $\mathcal{I}$ and $\mathcal{R}$ (top) and
-    the manager's budget (bottom).}
-    \label{fig:dual_settlement}
-\end{figure}
-
-The settlement is far from balanced. The members pay 342.77~DKK/day while the manager pays only 179.00~DKK/day to
-the DSO: the manager keeps a surplus $S^{\lambda}=163.77$~DKK/day. The surplus is the congestion rent: in the hours
-where the cap binds (0--16~h and 23~h), $\lambda_t$ exceeds the import price $p_t+a$ by up to 4.2~DKK/kWh, and the
-manager charges this premium on every kWh consumed while the DSO only charges $p_t+a$. The community as a whole
-saves 107.97~DKK/day against $\mathcal{I}$ and 26.08~DKK/day against $\mathcal{R}$, but the members pay 535.93~DKK/day
-in total, more than under either alternative (480.13 and 398.24).
-
-The gain is not shared by type either (Table~\ref{tab:dual_settlement}, Figure~\ref{fig:dual_settlement}). Members
-with PV sell in the capped hours at the high dual price and gain (except C3\_PV, $-0.42$); members without PV buy all their energy in those
-hours and lose: all four battery-only members and three of the four load-only members are worse off than under
-their own contract, by 8.3 to 14.6~DKK/day. The exception is C4, the most rigid member ($c^L_i=2$~DKK/kWh), which
-roughly breaks even ($+0.08$): under $\mathcal{I}$ it paid the penalty on its own cap, which pooling removes. Against
-$\mathcal{R}$, 13 members lose, since $\mathcal{R}$ pays neither the congestion rent nor any disutility for shifting.
-Refunding the rent equally (10.24~DKK/day per member) would not fix this: the three battery-only members C1\_B--C3\_B
-would still lose against $\mathcal{I}$. With these prices the community contract is profitable overall but not
-acceptable to every member; designing prices that keep the dispatch of $\mathcal{C}$ while balancing the budget and
-satisfying individual rationality is the object of Question~2.
 
 \subsubsection{Sensitivity analysis}
 \label{subsub:sensitivity_analysis}
@@ -907,6 +865,51 @@ The energy shifted under $\mathcal{C}$ is investigated further:
 
 The results display that as the capacity limit tightens, the community generally mobilizes cheaper flexibility first and progressively utilized more expensive flexibility. At the tightest capacity limit, this trend changes. Expensive flexibility is no longer utilized by C3 and C4 and the community accepts substantial exceedance instead. This suggests that further expensive load shifting is no longer economically viable within the resulting optimal dispatch. 
 
+\subsection{Dual Settlment and Individual rationality}
+\label{sub:dual_settlement_and_individual_rationality}
+\begin{table}[H]
+    \centering
+    \caption{Dual settlement of $\mathcal{C}$ by consumer type (4 members each). Gain $=J_i^{X}-J_i^{\mathcal{C},\lambda}$
+    in DKK/day, averaged over the type; negative: the member loses by joining the community.}
+    \label{tab:dual_settlement}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Type} & \textbf{Gain vs $\mathcal{I}$} & \textbf{Losers vs $\mathcal{I}$}
+        & \textbf{Gain vs $\mathcal{R}$} & \textbf{Losers vs $\mathcal{R}$} \\ \hline
+        Load only (Ci)        & $-6.47$  & 3 & $-18.52$ & 4 \\ \hline
+        Battery (Ci\_B)    & $-12.44$ & 4 & $-14.38$ & 4 \\ \hline
+        PV (Ci\_PV)       & $+1.97$  & 1 & $-2.86$  & 3 \\ \hline
+        PV + battery (Ci\_PVB) & $+3.00$ & 0 & $+1.34$ & 2 \\ \hline
+        \textbf{All 16 members}     & $\mathbf{-3.49}$ & \textbf{8} & $\mathbf{-8.61}$ & \textbf{13} \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/F6_settlement_IR_budget.png}
+    \caption{Dual settlement of $\mathcal{C}$: gain of each member against $\mathcal{I}$ and $\mathcal{R}$ (top) and
+    the manager's budget (bottom).}
+    \label{fig:dual_settlement}
+\end{figure}
+
+The settlement is far from balanced. The members pay 342.77~DKK/day while the manager pays only 179.00~DKK/day to
+the DSO: the manager keeps a surplus $S^{\lambda}=163.77$~DKK/day. The surplus is the congestion rent: in the hours
+where the cap binds (0--16~h and 23~h), $\lambda_t$ exceeds the import price $p_t+a$ by up to 4.2~DKK/kWh, and the
+manager charges this premium on every kWh consumed while the DSO only charges $p_t+a$. The community as a whole
+saves 107.97~DKK/day against $\mathcal{I}$ and 26.08~DKK/day against $\mathcal{R}$, but the members pay 535.93~DKK/day
+in total, more than under either alternative (480.13 and 398.24).
+
+The gain is not shared by type either (Table~\ref{tab:dual_settlement}, Figure~\ref{fig:dual_settlement}). Members
+with PV sell in the capped hours at the high dual price and gain (except C3\_PV, $-0.42$); members without PV buy all their energy in those
+hours and lose: all four battery-only members and three of the four load-only members are worse off than under
+their own contract, by 8.3 to 14.6~DKK/day. The exception is C4, the most rigid member ($c^L_i=2$~DKK/kWh), which
+roughly breaks even ($+0.08$): under $\mathcal{I}$ it paid the penalty on its own cap, which pooling removes. Against
+$\mathcal{R}$, 13 members lose, since $\mathcal{R}$ pays neither the congestion rent nor any disutility for shifting.
+Refunding the rent equally (10.24~DKK/day per member) would not fix this: the three battery-only members C1\_B--C3\_B
+would still lose against $\mathcal{I}$. With these prices the community contract is profitable overall but not
+acceptable to every member; designing prices that keep the dispatch of $\mathcal{C}$ while balancing the budget and
+satisfying individual rationality is the object of Question~2.
 \subsection{Model Validation}
 \label{sub:model_validation}
 
@@ -945,3 +948,23 @@ The results display satisfactory difference between the manual and results from 
 \textbf{Limit-case validation}
 Moreover, limit-case validation was applied where model $\mathcal{R}$ was reconstructed using the centralized community model without the contractual and economic advantage of forming a community. This results in no difference in the aggregated cost. This is a result of the underlying economic problem remaining the same with only the independent consumer problem placed into one optimization model rather than $16$. 
 
+\subsection{Limitations and Conclusion}
+\label{subs:q1_limitations_and_conclusion}
+
+\subsubsection{Limitations}
+\label{subsub:q1_limitations}
+The investigation consisted of a variety of assumptions; each leading to a limitation. The problem assumed perfect information where the preferred consumption and PV availibility was assumed to be known when in reality, these factors may be uncertain. Moreover, the consumers may not want the community manager to have direct access of their appliances. Such a consideration is one outside the scope of the optimizer. The optimizer concludes its objective based on the information provided while the results may differ with other daily electricity prices, consumption profiles and PV forecast. The disutility furtheremore, fails to consider how some consumers may react differently not just to the amount of kWh deviated, but by how much much time as well. The aggregate import exceedance in addition do not consider modelling the detailed network power flows. 
+
+\subsubsection{Conclusion}
+\label{subsubs:q1_conclusion}
+
+\textbf{DSO}
+For the DSO, model $\mathcal{C}$ eliminates base-case exceedance and reduces the peak imports by $65.98\%$ which is achieved at a penalty of $5$ DKK/kWh. This makes model $\mathcal{C}$ the most attractive model for the DSO. However, an excessively strict capacity limits lead to undermining the economic attractiveness. This is something the DSO must bear in mind.
+
+\textbf{Community manager}
+Model $\mathcal{C}$ reduces the aggregate economic costs by $26.08$ DKK relative to the reference. In addition, its flexibility allocation reduces disutility considerably yet despite the dual settlement generating a surplus of $163.77$ DKK, it does not satisfy the exact budget balance. 
+
+\textbf{Community members}
+Model $\mathcal{I}$ is collectively economically unattractive under base-case contract while $\mathcal{C}$ is collectively beneficial however, only 3 of 16 members benefit relative to R under the existing dual settlement. An improved allocation mechanism is required to ensure individual rationality. 
+
+In conclusion, is the community worth forming? Under certain conditions, \textbf{yes}, due to the collective and base-case congestion perspective but on the other hand, it does not satisfy the individual members perspective. 
