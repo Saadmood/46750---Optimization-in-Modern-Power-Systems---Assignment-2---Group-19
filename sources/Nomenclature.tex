@@ -108,86 +108,12 @@ $\mathbf c_i(\boldsymbol x)$, $A_i$, $\mathbf b_i$, $G_i$, $\mathbf h_i$ & Cost 
 $\boldsymbol\lambda_i$, $\boldsymbol\mu_i$, $\boldsymbol\nu_i$ & Multipliers of member $i$'s problem, $\boldsymbol\lambda_i=(\boldsymbol\mu_i,\boldsymbol\nu_i)$:
       equality and inequality constraints & DKK/kWh \\
 $\mu_{i,t}^{bal},\ \mu_{i,t}^{dev},\ \mu_{i,t}^{soc}$ & Equality multipliers of the member's balance, load deviation and SOC equations & DKK/kWh \\
-$\nu_i^{daily}$ & Multiplier of member $i
-$M^{p},\ M^{d}$ & Primal and dual big-M constants of the complementarity conditions & kWh, DKK/kWh \\
-$z^{m}_t,\ z^{e}_t$ & Binaries of the exact community meter: import (1) or export (0), cap exceeded (1) & -- \\
-$M$ & Big-M constant of the exact meter & kWh \\
-$f_i(\boldsymbol x)$ & Cost of member $i$ under the posted prices (payment, disutility and PV cost) & DKK \\
-$D_i(\boldsymbol\lambda_i)$ & Dual objective of member $i$'s problem (strong-duality linearisation of $f_i$) & DKK \\
-$C^{I}_i$ & Cost of member $i$ under its individual contract, benchmark of individual rationality & DKK \\
-$C^{DSO},\ C^{DSO,\mathcal C}$ & Net external meter cost (energy, tariffs and penalty); the second notation refers specifically to C & DKK \\
-$\sigma_i$ & IR violation of member $i$ (soft IR) & DKK \\
-$\gamma$ & Penalty per DKK of IR violation (soft IR, 10); per DKK missing in $\mathcal{SDP}^{pen}$ & DKK/DKK \\[3pt]
-
-% ---------------------------------------------------------------------------------------------------------------------
-\multicolumn{3}{@{}l}{\textbf{Uncertainty and stochastic pricing (Question 3)}} \\
-$\theta_{is}$ & Scale factor of member $i$'s profile in scenario $s$, in $[0.8,1.2]$ & -- \\
-$\kappa$ & Concentration of the scaled Beta law of $\theta$ (2: uniform) & -- \\
-$\rho^{\theta}_t$ & Reference capacity factor raised to the scenario exponent $\theta$ (scaled load $L^{max}\rho_t^{\theta}$) & -- \\
-$\pi_s$ & Probability of scenario $s$, $1/N$ & -- \\
-$\mathbf y_{is},\ \boldsymbol\lambda_{is},\ \mathbf z_{is}$ & Decisions, multipliers and binaries of member $i$ in
-      scenario $s$ & -- \\
-$P^{imp}_{ts},\ P^{exp}_{ts},\ e_{ts}$ & Community import, export and exceedance in scenario $s$ & kWh \\
-$z^{m}_{ts},\ z^{e}_{ts}$ & Binaries of the exact meter in scenario $s$ & -- \\
-$f_{is}(\boldsymbol x),\ D_{is}$ & Cost of member $i$ in scenario $s$ and its dual objective & DKK \\
-$C^{I}_{is}$ & Cost of member $i$ under its individual contract in scenario $s$ & DKK \\
-$C^{DSO}_s$ & Cost paid to the DSO in scenario $s$ & DKK \\
-$C_s$ & Community cost in scenario $s$ (DSO cost, disutility, PV cost) & DKK \\
-$B_s$ & Budget surplus of the manager in scenario $s$ (payments minus $C^{DSO}_s$) & DKK \\
-$V_{is}$ & Optimal cost of member $i$ at fixed prices in scenario $s$ (evaluation) & DKK \\
-$\delta^{ev}$ & Numerical tolerance on a member's cost in the evaluation & DKK \\
-$\mathrm{VSS}$ & Value of the stochastic solution, out of sample & DKK/day \\
-$\Delta_s$ & Money missing in scenario $s$: members' IR losses plus the manager's deficit & DKK \\
-$w$ & Weight of the CVaR in the objective of $\mathcal{SDP}^{CVaR}$ & -- \\
-$\zeta,\ u_s$ & Value-at-risk and excess over it (CVaR linearisation) & DKK \\
-$\sigma_{is},\ \sigma^{B}_s$ & IR loss of member $i$ and deficit in scenario $s$ (linearisation of $\Delta_s$) & DKK \\
-$v_s$ & 1 if scenario $s$ may violate the protected properties (chance constraint) & -- \\
-$\varepsilon$ & Allowed probability of violation & -- \\
-$\delta$ & Bound on the CVaR of the money missing in $\mathcal{SDP}^{CVaR\text{-}c}$ & DKK \\
-$\beta^{sc}$ & Confidence parameter of the scenario approach ($1-\beta^{sc}=95\,\%$) & -- \\
-\end{longtable}}s minimum daily energy constraint & DKK/kWh \\
+$\nu_i^{daily}$ & Multiplier of member $i$'s minimum daily energy constraint & DKK/kWh \\
 $\omega_i$ & Multiplier of the terminal SOC equality & DKK/kWh \\
 $\pi_{i,t}^{imp},\ \pi_{i,t}^{exp},\ \pi_{i,t}^{d^+},\ \pi_{i,t}^{d^-}$ & Multipliers associated with the member's import, export and deviation bounds & DKK/kWh \\
 $\pi_{i,t}^{v,lo},\ \pi_{i,t}^{v,up}$ & Lower and upper bound multipliers for $v\in\{\ell,g,S\}$ & DKK/kWh \\
 $\pi_{i,t}^{ch},\ \pi_{i,t}^{dis}$ & Multipliers associated with battery charging and discharging bounds in the stated stationarity conditions & DKK/kWh \\
-$\mathbf z_i$ & Binaries of the big-M linearisation of member $i
-$M^{p},\ M^{d}$ & Primal and dual big-M constants of the complementarity conditions & kWh, DKK/kWh \\
-$z^{m}_t,\ z^{e}_t$ & Binaries of the exact community meter: import (1) or export (0), cap exceeded (1) & -- \\
-$M$ & Big-M constant of the exact meter & kWh \\
-$f_i(\boldsymbol x)$ & Cost of member $i$ under the posted prices (payment, disutility and PV cost) & DKK \\
-$D_i(\boldsymbol\lambda_i)$ & Dual objective of member $i$'s problem (strong-duality linearisation of $f_i$) & DKK \\
-$C^{I}_i$ & Cost of member $i$ under its individual contract, benchmark of individual rationality & DKK \\
-$C^{DSO},\ C^{DSO,\mathcal C}$ & Net external meter cost (energy, tariffs and penalty); the second notation refers specifically to C & DKK \\
-$\sigma_i$ & IR violation of member $i$ (soft IR) & DKK \\
-$\gamma$ & Penalty per DKK of IR violation (soft IR, 10); per DKK missing in $\mathcal{SDP}^{pen}$ & DKK/DKK \\[3pt]
-
-% ---------------------------------------------------------------------------------------------------------------------
-\multicolumn{3}{@{}l}{\textbf{Uncertainty and stochastic pricing (Question 3)}} \\
-$\theta_{is}$ & Scale factor of member $i$'s profile in scenario $s$, in $[0.8,1.2]$ & -- \\
-$\kappa$ & Concentration of the scaled Beta law of $\theta$ (2: uniform) & -- \\
-$\rho^{\theta}_t$ & Reference capacity factor raised to the scenario exponent $\theta$ (scaled load $L^{max}\rho_t^{\theta}$) & -- \\
-$\pi_s$ & Probability of scenario $s$, $1/N$ & -- \\
-$\mathbf y_{is},\ \boldsymbol\lambda_{is},\ \mathbf z_{is}$ & Decisions, multipliers and binaries of member $i$ in
-      scenario $s$ & -- \\
-$P^{imp}_{ts},\ P^{exp}_{ts},\ e_{ts}$ & Community import, export and exceedance in scenario $s$ & kWh \\
-$z^{m}_{ts},\ z^{e}_{ts}$ & Binaries of the exact meter in scenario $s$ & -- \\
-$f_{is}(\boldsymbol x),\ D_{is}$ & Cost of member $i$ in scenario $s$ and its dual objective & DKK \\
-$C^{I}_{is}$ & Cost of member $i$ under its individual contract in scenario $s$ & DKK \\
-$C^{DSO}_s$ & Cost paid to the DSO in scenario $s$ & DKK \\
-$C_s$ & Community cost in scenario $s$ (DSO cost, disutility, PV cost) & DKK \\
-$B_s$ & Budget surplus of the manager in scenario $s$ (payments minus $C^{DSO}_s$) & DKK \\
-$V_{is}$ & Optimal cost of member $i$ at fixed prices in scenario $s$ (evaluation) & DKK \\
-$\delta^{ev}$ & Numerical tolerance on a member's cost in the evaluation & DKK \\
-$\mathrm{VSS}$ & Value of the stochastic solution, out of sample & DKK/day \\
-$\Delta_s$ & Money missing in scenario $s$: members' IR losses plus the manager's deficit & DKK \\
-$w$ & Weight of the CVaR in the objective of $\mathcal{SDP}^{CVaR}$ & -- \\
-$\zeta,\ u_s$ & Value-at-risk and excess over it (CVaR linearisation) & DKK \\
-$\sigma_{is},\ \sigma^{B}_s$ & IR loss of member $i$ and deficit in scenario $s$ (linearisation of $\Delta_s$) & DKK \\
-$v_s$ & 1 if scenario $s$ may violate the protected properties (chance constraint) & -- \\
-$\varepsilon$ & Allowed probability of violation & -- \\
-$\delta$ & Bound on the CVaR of the money missing in $\mathcal{SDP}^{CVaR\text{-}c}$ & DKK \\
-$\beta^{sc}$ & Confidence parameter of the scenario approach ($1-\beta^{sc}=95\,\%$) & -- \\
-\end{longtable}}s complementarity conditions & -- \\
+$\mathbf z_i$ & Binaries of the big-M linearisation of member $i$'s complementarity conditions & -- \\
 $M^{p},\ M^{d}$ & Primal and dual big-M constants of the complementarity conditions & kWh, DKK/kWh \\
 $z^{m}_t,\ z^{e}_t$ & Binaries of the exact community meter: import (1) or export (0), cap exceeded (1) & -- \\
 $M$ & Big-M constant of the exact meter & kWh \\
