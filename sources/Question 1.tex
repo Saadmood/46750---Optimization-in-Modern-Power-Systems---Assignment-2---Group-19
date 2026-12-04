@@ -35,7 +35,7 @@ The load is bounded minimally by the larger value between 0 or the preferred loa
     \label{eq:min_daily_energy_requirment}
 \end{equation}
 
-This shows that the total daily consumption of consumer $i$ is at least as much or greater than the the minimum daily energy. Without the minimum daily energy requirement, the optimizer could potentially consume less electricity while still satisfying every hourly load bound. The constraint prevents the optimizer from not meeting the consumers preferred consumption load and artificially reducing consumption to simply lower costs. 
+This ensures that the total daily consumption of consumer $i$ is at least the minimum daily energy requirement. Without the minimum daily energy requirement, the optimizer could potentially consume less electricity while still satisfying every hourly load bound. The constraint prevents the optimizer from reducing consumption below the minimum daily energy requirement simply to lower costs. 
 In the base case, the minimum daily energy requirement equal the total preferred daily consumption. 
 \begin{equation}
     E_i^{min} = \sum_t \ell_{i,t}^{ref}
@@ -63,7 +63,7 @@ The inequalities impose a lower bound equal to the absolute deviation to ensure 
 
 The disutility coefficient for the four classes of consumers is given in table \ref{tab:disutility_coefficients}. 
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Disutility coefficients for each consumer class}
     \label{tab:disutility_coefficients}
@@ -89,7 +89,7 @@ PV generation is constrained by:
 \end{equation}
 PV is constrained between 0 and the max generation possible. PV generation is time dependant meaning that it can only be produced during the daytime hours. Additionally, its worth changes with time as the electricity price changes, the cheaper option can fluctuate between importing or producing. This means that during periods of cheaper import, the optimizer can choose to curtail the PV generation. For consumers without PV systems, the available PV generation is set to zero for all hours. 
 The assigned parameters for PV are given in the table:
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{PV system parameters}
     \label{tab:pv_system_parameters}
@@ -135,7 +135,7 @@ State of Charge (SOC) is the current charge of the battery. It is given by the c
 \end{equation}
 Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. The terminal SOC is constrained to equal the initial SOC to prevent artificial cost savings from depleting the battery's initially stored energy without replenishing it. 
 The battery parameters presented in the problem are summarized in the following table:
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Battery storage, charging, discharging and efficiency parameters}
     \label{tab:battery_parameters}
@@ -180,7 +180,7 @@ The first expression accounts for the disutility from deviating from the preferr
 \subsubsection{Reference model R}
 \label{subsub:reference_model_R}
 The reference model considers the system without a contract where each consumer independently optimizes their imports $q_{i,t}^{imp}$ and exports $q_{i,t}^{exp}$. The new parameters are summarized in the following table:
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Electricity price and grid tariff inputs for the reference model}
     \label{tab:electricity_price_tariffs}
@@ -241,7 +241,7 @@ Here $J_i^{\mathcal R,*}$ is the optimal objective value of member $i$. The cons
 \label{subsub:individual_contract}
 Model I introduces an individual contract where a capacity limit is placed per consumer. Additionally, new parameters are also introduced. 
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Base-case contract parameters}
     \label{tab:base_case_contract_parameters}
@@ -362,7 +362,7 @@ The local cost is summed over all consumers as model seeks to minimize the total
     = \sum_{i\in\mathcal{I}} q_{i,t}
     \label{eq:community_electricity_balance}
 \end{equation}
-The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The two models differ regarding their method of optimization. Model $\mathcal{I}$ opts for individually optimizing for the consumers taking constraints such as the capacity limit and disutility into consideration. At any moment of capacity exceedance, the consumer will pay a penalty. Model $\mathcal{C}$ utilizes a centralized approach allowing for unused capacity to be shared amongst the community allowing members to utilize capacity that would otherwise remain unused under individual contracts. This is called capacity pooling. Additionally, the model allows for individuals to share their surplus electricity from either the battery or PV generation with others. This is called electricity sharing. Only aggregated net demand is evaluated against the shared cap rather than individual net demand. Under $\mathcal{I}$, unused individual capacity cannot be transferred between members. This is the distinction made between the two models.
+The communal balance aggregates the net consumption over all individual consumers equating it to the difference of the hourly import and export. The two models differ regarding their method of optimization. Model $\mathcal{I}$ optimizes independently for each consumer, accounting for the individual soft capacity limit and the disutility cost in the objective. At any moment of capacity exceedance, the consumer will pay a penalty. Model $\mathcal{C}$ utilizes a centralized approach allowing for unused capacity to be shared amongst the community allowing members to utilize capacity that would otherwise remain unused under individual contracts. This is called capacity pooling. Additionally, the model allows for individuals to share their surplus electricity from either the battery or PV generation with others. This is called electricity sharing. Only aggregated net demand is evaluated against the shared cap rather than individual net demand. Under $\mathcal{I}$, unused individual capacity cannot be transferred between members. This is the distinction made between the two models.
 
 \textbf{Shared exceedance constraint:}
 \begin{equation}
@@ -443,7 +443,7 @@ Consequently, at optimality:
 \end{equation}
 
 At least one of the two flows must be zero at each meter in each hour.
-This concludes that importing and exporting always produces a net negative. These are properties of an optimal solution, not an additional constraint imposed. Binary variables are therefore unnecessary to enforce mutual exclusivity under the tested tariff conditions, preserving the LP formulation.
+Thus simultaneous importing and exporting at the same meter increases economic cost unnecessarily under the tested tariff conditions. These are properties of an optimal solution, not an additional constraint imposed. Binary variables are therefore unnecessary to enforce mutual exclusivity under the tested tariff conditions, preserving the LP formulation.
 
 Because the LP's are feasible and have finite objective values, strong duality holds: $J^*_{primal} = J^*_{dual}$. This means that the optimal primal and dual objective values are equal. This is important as the dual variable $\lambda  _t$ represents the marginal economic cost of supplying an additional unit of net electricity demand in hour $t$. This variable is used as the internal electricity price in the settlement mechanism. With the balance written as $P_t^{imp}-P_t^{exp}=\sum_i q_{i,t}$, the price is the marginal cost of increasing the right-hand side by one kWh. At a degenerate optimum the dual price or dispatch may not be unique.
 
@@ -610,6 +610,7 @@ First peak hour                        & 11    & 12    & 0 \\
 Maximum exceedance (kW)                & 18.21 & 1.69  & 0 \\
 Total exceedance (kWh)                 & 66.30 & 4.29  & 0 \\
 Congested hours                        & 9     & 3     & 0 \\
+Hours at or below capacity             & 15    & 21    & 24 \\
 Peak reduction relative to $\mathcal{R}$ & -- & 59.85\% & 65.98\% \\
 \hline
 \end{tabular}
@@ -635,7 +636,7 @@ Figure~\ref{fig:tariffs_sensitivity_analysis} displays the results of varying th
 \end{figure}
 
 The figure shows how varying the tariffs affects the optimal cost relative to the reference cost. It concludes that if the contractual models did not offer tariff discount, then the reference model would have provided the lowest optimal cost. Additionally, model $\mathcal{I}$ remains greater than the reference model even at 99\% tariffs discount indicating that even a large tariff discount does not make the model more optimal than the reference. The reason for this would the exceedance penalties and large deviation costs experienced in model $\mathcal{I}$ as discussed in table \ref{tab:base_case_cost_breakdown}. 
-Model $\mathcal{C}$ reaches a break-even point at approximately 48.38\%, where its optimal cost equals that of $\mathcal R$. Above this point C becomes collectively cheaper than R. After this point, the cost only lowers further. The DSO would theoretically have no reason to offer an excessively larger discount following the break-even point however, it cannot be concluded that it is the optimal discount for the DSO. Individual rationality and DSO revenue would also require consideration. 
+Model $\mathcal{C}$ reaches a break-even point at approximately 48.38\%, where its optimal cost equals that of $\mathcal R$. Above this point C becomes collectively cheaper than R. After this point, the cost only lowers further. The economically optimal discount for the DSO cannot be determined from this break-even point alone. Individual rationality and DSO revenue would also require consideration. 
 
 \begin{figure}[H]
     \centering
@@ -724,7 +725,7 @@ where $[z]_+=\max(0,z)$.
 \subsubsubsection{Base case flexibility results}
 \label{subsubsub:base_case_flexibility_results}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \caption{Daily matched load redistribution by consumer class across the three models}
     \label{tab:load_redistribution_by_class}
@@ -759,12 +760,12 @@ The results show that $\mathcal{C}$ shifts slightly less load than I (55.63 vers
     respectively.}
     \label{fig:hourly_load_deviation}
 \end{figure}
-\cref{fig:hourly_load_deviation} shows through hours $0-7$, C1 and C2 predominately increase consumption. Through hours $8-14$, consumption is reduced to mitigate midday congestion and then afters at hour $11$, C1, C2, and C3 each reduce consumption by their maximum amount; $4$ kW. Even C4 contributes $0.21$ kWh. At this hour, the downward flexibility of C1, C2, and C3 is fully utilized with that additional reduction from C4 contributing to the optimal schedule. This illustrates how more expensive flexibility is utilized when cheaper flexibility is exhausted. Afterwads, at approximately hour $15$, consumers stabilize with no deviation until at the end, C1 jumps up in deviation. 
+\cref{fig:hourly_load_deviation} shows through hours $0-7$, C1 and C2 predominately increase consumption. Through hours $8-14$, consumption is reduced to mitigate midday congestion and at hour $11$, C1, C2, and C3 each reduce consumption by their maximum amount of 4~kWh. Even C4 contributes $0.21$ kWh. At this hour, the downward flexibility of C1, C2, and C3 is fully utilized with that additional reduction from C4 contributing to the optimal schedule. This illustrates how more expensive flexibility is utilized when cheaper flexibility is exhausted. After hour 14, deviations are generally small, apart from the increase of 3.39~kWh in C1 at hour 23. 
 
 
 
 The energy shifted under $\mathcal{C}$ is investigated further:
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \caption{Daily matched load redistribution by consumer class under varying aggregate capacity limits in $\mathcal{C}$}
     \label{tab:capacity_sensitivity_load_redistribution}
@@ -915,7 +916,7 @@ satisfying individual rationality is the object of Question~2.
 
 \textbf{Budget redistribution}\\
 A question to consider is whether unequal redistribution could satisfy the individual rational while achieving the exact budget balance. The results computed are displayed in \cref{tab:ir_redistribution_requirements}.
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \caption{Minimum lump-sum compensation required to satisfy individual rationality relative to the reference and individual contracts}
     \label{tab:ir_redistribution_requirements}
@@ -931,7 +932,7 @@ A question to consider is whether unequal redistribution could satisfy the indiv
         \textbf{Remaining surplus after satisfying both} & \textbf{8.30} \\ \hline
     \end{tabularx}
 \end{table}
-The manager has enough surplus to compensate every disadvantaged member where the individual rational and budget balance can be satisfied without changing the optimal dispatch. However, this assumes unrestricted member-specific transfers which is different from the uniform internal electricity prices in Q2. 
+The manager has enough surplus to compensate every disadvantaged member. Redistributing the remaining 8.30~DKK as additional nonnegative rebates would achieve exact budget balance while preserving individual rationality and the optimal dispatch. However, this assumes unrestricted member-specific transfers which is different from the uniform internal electricity prices in Q2. 
 \subsection{Model Validation}
 \label{sub:model_validation}
 The goal of model validation is to verify whether the intended mathematical models were implemented with the optimizer. The optimized appliance and meter variables were extracted and checked independently against the electricity balances, load bounds and daily requirements, deviation definitions, PV limits, battery dynamics and initial/terminal SOC, and exceedance definitions. 
@@ -964,7 +965,7 @@ Centralized limit-case comparison & 0\\
 \bottomrule
 \end{tabularx}
 \end{table}
-Constraint validation used a numerical tolerance of $10^{-6}$, distinct from the $10^{-4}$~kW tolerance used to count congestion hours. These results support the internal consistency of the implementation, rather than proving the realism of every modelling assumption.
+Constraint validation used a numerical tolerance of $10^{-6}$, distinct from the $10^{-4}$~kW tolerance used to count congestion hours. The largest residual in the saved base-case validation results was approximately $4.55\times10^{-13}$, well below the validation tolerance. These results support the internal consistency of the implementation, rather than proving the realism of every modelling assumption.
 
 \textbf{Limit-case validation}
 A separate centralized formulation was constructed with no capacity cap, no tariff discount and tariffs applied to each member's own import and export. The centralized limit case and R both return 398.241694~DKK/day at the reported precision, as expected because the underlying 16 independent problems are simply placed into one optimization model. Removing the cap and discount from the ordinary shared-meter model alone would not reproduce R, because electricity sharing would remain possible.
