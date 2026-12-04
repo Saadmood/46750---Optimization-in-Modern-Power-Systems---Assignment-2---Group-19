@@ -39,6 +39,19 @@
 \usepackage{fancyhdr}
 \usepackage{lastpage}
 \usepackage{cleveref}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}
+    {-2.5ex\@plus -1ex \@minus -.2ex}
+    {1ex \@plus .2ex}
+    {\normalfont\normalsize\bfseries}}
+\makeatother
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+\newcommand{\subsubsubsection}{\paragraph}
+\crefname{paragraph}{section}{sections}
+\Crefname{paragraph}{Section}{Sections}
 
 
 % --- set footer and header ---

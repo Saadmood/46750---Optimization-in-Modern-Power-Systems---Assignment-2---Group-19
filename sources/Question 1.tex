@@ -664,7 +664,9 @@ satisfying individual rationality is the object of Question~2.
 \subsubsection{Sensitivity analysis}
 \label{subsub:sensitivity_analysis}
 The sensitivity analysis aims to consider how the optimal costs of the models vary by modifying different parameters.
-\textbf{Tariffs sensitivity analysis}
+\subsubsubsection{Tariff sensitivity analysis}
+\label{subsubsub:tariff_sensitivity_analysis
+}
 Figure \ref{fig:tariffs_sensitivity_analysis} displays the results of varying the tariff discount.
 \begin{table}[H]
     \centering
@@ -705,7 +707,8 @@ Model $\mathcal{C}$ reaches a break-even point at approximately 48.38\%. This is
 \end{figure}
 Figure \ref{fig:tariff_discount_exceedance} appears to show no change in the exceedance by altering the tariff discounts. The tariffs offer little to no incentive to import more than the capacity limit than default as the penalty is unaffected by the tariff discount. All models remain consistent from their default exceedance and $\mathcal{C}$ maintains its zero capacity exceedance. 
 
-\textbf{Capacity limit sensitivity}
+\subsubsubsection{Capacity limit sensitivity}
+\label{subsubsub:capacity_limit_sensitivity}
 The following plot displays the affect of varying the capacity limit on the optimal cost. 
 \begin{table}[H]
     \centering
@@ -759,8 +762,8 @@ C therefore becomes economically attractive under a substantially tighter capaci
 \end{figure}
 All three models reduce in exceedance as the capacity limit is lowered. As the capacity limit is increased, the amount exceeded from the limit lowers hence why the reference model is affected as well. Model C's exceedance reaches 0 around a capacity limit of 7kW and model I's exceedance reaches 0 around a capacity limit of 13kW. A tight capacity limit results in high exceedance which is what the DSO wants to avoid which incentivises the DSO to offer larger capacity limits. 
 
-\subsubsection{Penalty Sensitivity analsysis}
-\label{subsub:penalty_sensitivity_analysis}
+\subsubsubsection{Penalty Sensitivity analsysis}
+\label{subsubsub:penalty_sensitivity_analysis}
 The expected result for increasing the penalty should be a greater compliance with the capacity limit at the expense of higher economic costs. In this case, the capacity limit and tariff discount are fixed while the exceedance penalty is varied. The penalty costs directly affect the total costs as they are a contribution introduced by the contractual models to limit capacity exceedance. The results are displayed in the following plot. 
 \begin{figure}[H]
     \centering
@@ -788,7 +791,7 @@ The expected result for increasing the penalty should be a greater compliance wi
         20   & 523.01 & 372.16 \\ \hline
     \end{tabularx}
 \end{table}
-The total costs of model $\mathcal{I}$ increases with the increase in penalty while model $\mathcal{C}$ is unaffected. This shows how much of a necessity the optimizer considers exceeding the capacity limit in $\mathcal{I}$ for reasons such as the disutility associated respectively being greater than the penalty as the optimizer is bounded to make sure each consumer meets the daily electricity requirement.
+The total costs of model $\mathcal{I}$ increases with the increase in penalty while model $\mathcal{C}$ initially starts at a lower total cost then reaches its peak and remains unaffected after removing all exceedance. This shows how much of a necessity the optimizer considers exceeding the capacity limit in $\mathcal{I}$ for reasons such as the disutility, physical bounds, battery limits and individual capacity limits associated respectively being greater than the penalty as the optimizer is bounded to make sure each consumer meets the daily electricity requirement. It is also unclear whether or not it is even possible to eliminate exceedance entirely under the individual contract. 
 Model $\mathcal{C}$ on the other hand never exceeded the capacity limit in the default case (for reasons mentioned previously in \cref{subsub:congestion_performance} and \cref{subsub:centralized_model_c}) hence is unaffected by the increasing exceedance penalties.
 \begin{figure}[H]
     \centering
@@ -817,4 +820,80 @@ Model $\mathcal{C}$ on the other hand never exceeded the capacity limit in the d
     \end{tabularx}
 \end{table}
 
-The congestion results display how both model $\mathcal{I}$ and $\mathcal{C}$ stagnate in exceedance after a penalty of approximately $5.25$ DKK/kWh. Afterwards, model $\mathcal{C}$ continues with no exceedance and model $\mathcal{I}$ with a low exceedance of $4.8$ kWh. This shows that despite increasing the penalty costs considerably, model $\mathcal{I}$ remains fixed on exceedance. This means that the DSO would benefit from keeping the penalty at a point where no further congestion mitigation can be achieved; $5.25$ DKK/kWh
+The congestion results display how both model $\mathcal{I}$ and $\mathcal{C}$ stagnate in exceedance after a penalty of approximately $5 - 5.25$ DKK/kWh. Afterwards, model $\mathcal{C}$ continues with no exceedance and model $\mathcal{I}$ with a low exceedance of $4.8$ kWh. This shows that despite increasing the penalty costs considerably, model $\mathcal{I}$ remains fixed on exceedance. This means that the DSO would benefit as long as the penalty costs increase \textcolor{red}{im unsure but does DSO get the money? if so then i can say that increasing the penalty always helps the DSO}. A penalty of $5$ DKK/kWh already achieves zero exceedance. Higher penalties may nevertheless provide incentives under different operating conditions. 
+
+\subsubsection{Flexibility allocation analysis}
+\label{subsub:flexibility_allocation_analysis}
+
+For each consumer, the total matched energy redistribution is defined as:
+\begin{equation}
+    S_i^X =
+    \frac{1}{2}\sum_{t\in\mathcal{T}}
+    \left|\ell_{i,t}^{X}-\ell_{i,t}^{ref}\right|
+    \Delta t
+    \label{eq:load_flexibility_redistribution}
+\end{equation}
+This expression applies when total daily consumption equals total preferred daily consumption, as in our evaluated base-case schedules. The implementation applied in python was:
+\begin{equation}
+    S_i^X = \min\left(
+    \sum_t[\ell_{i,t}^X-\ell_{i,t}^{ref}]_+\Delta t,
+    \sum_t[\ell_{i,t}^{ref}-\ell_{i,t}^X]_+\Delta t
+    \right)
+    \label{eq:matched_load_redistribution}
+\end{equation}
+where $[z]_+=\max(0,z)$.
+
+\subsubsubsection{Base case flexibility results}
+\label{subsubsub:base_case_flexibility_results}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Total load redistribution by consumer class across the three models}
+    \label{tab:load_redistribution_by_class}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|r|r|r|}
+        \hline
+        \textbf{Consumer class}
+        & $\boldsymbol{\mathcal{R}}$ \textbf{(kWh)}
+        & $\boldsymbol{\mathcal{I}}$ \textbf{(kWh)}
+        & $\boldsymbol{\mathcal{C}}$ \textbf{(kWh)} \\ \hline
+        C1 & 7.24 & 16.11 & 28.05 \\ \hline
+        C2 & 0.06 & 14.20 & 22.21 \\ \hline
+        C3 & 0.00 & 14.14 & 5.16  \\ \hline
+        C4 & 0.00 & 14.14 & 0.21  \\ \hline
+        \textbf{Total}
+        & \textbf{7.30}
+        & \textbf{58.60}
+        & \textbf{55.63} \\ \hline
+    \end{tabularx}
+\end{table}
+
+The results show how model $\mathcal{C}$ does not shift substantially more than $\mathcal{I}$. Instead, it changes who provides the flexibility. This explains why $\mathcal{C}$ has considerably lower disutility despite providing better congestion mitigation. 
+
+The energy shifted under $\mathcal{C}$ is investigated further:
+\begin{table}[!htbp]
+    \centering
+    \caption{Load redistribution by consumer class under varying capacity limits for model $\mathcal{C}$}
+    \label{tab:capacity_sensitivity_load_redistribution}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|r|r|r|r|}
+        \hline
+        \textbf{Capacity (kW)}
+        & \textbf{C1 (kWh)}
+        & \textbf{C2 (kWh)}
+        & \textbf{C3 (kWh)}
+        & \textbf{C4 (kWh)} \\ \hline
+        18.780 & 11.26 & 0.24  & 0.00  & 0.00 \\ \hline
+        14.085 & 21.67 & 3.75  & 0.00  & 0.00 \\ \hline
+        11.738 & 27.55 & 11.77 & 1.86  & 0.00 \\ \hline
+        \textbf{9.390}
+        & \textbf{28.05}
+        & \textbf{22.21}
+        & \textbf{5.16}
+        & \textbf{0.21} \\ \hline
+        7.043  & 29.84 & 26.16 & 15.11 & 2.56 \\ \hline
+        4.695  & 34.27 & 20.52 & 0.00  & 0.00 \\ \hline
+    \end{tabularx}
+\end{table}
+
+The results display that as the capacity limit tightens, the community generally mobilizes cheaper flexibility first and progressively utilized more expensive flexibility. At the tightest capacity limit, this trend changes. Expensive flexibility is no longer utilized by C3 and C4 and the community accepts substantial exceedance instead. This suggests that further expensive load shifting is no longer economically viable within the resulting optimal dispatch. 
