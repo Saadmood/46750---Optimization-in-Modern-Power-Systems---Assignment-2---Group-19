@@ -589,6 +589,15 @@ A more detailed comparison is provided in Table~\ref{tab:economic_cost_savings_c
 Comparing the base case parameters, model $\mathcal{C}$ performs the most optimally as it results in the lowest total cost. 
 \subsubsection{Congestion performance}
 \label{subsub:congestion_performance}
+The congestion profile is displayed in \cref{fig:congestion_profile}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{figures/q1_import_profiles.png}
+    \caption{Hourly aggregate imports under models $\mathcal{R}$, $\mathcal{I}$ and $\mathcal{C}$
+relative to the shared capacity limit of 9.39~kW.}
+    \label{fig:congestion_profile}
+\end{figure}
+As $\mathcal{R}$ is unaffected by the capacity limit without the penalties, it experiences the greatest congestion between hours $8$ and $15$ and a peak of $27.60$ kW at hour $11$. $\mathcal{I}$ substantially lowers congestion relative to the reference but still exceeds the cap during hours $11-13$. Model $\mathcal{C}$ however, redistributes imports towards hours with previously unused capacity, particularly early in the morning. It operates exactly at the capacity limit during the hours $0-16$ and then returns at hour $23$. It reduces the peak import from $27.60$ to $9.39$ kW, representing a reduction of $65.98\%$. particularly by load shifting, battery operation and PV generation. This is beneficial in lowering the peak as the electricity can be redistributed due to the capacity pooling and electricity sharing offered by the centralized model. 
 Table~\ref{tab:congestion_metrics} summarizes the congestion performance. The first peak hour is the first hour attaining the maximum; it need not be unique. 
 \begin{table}[H]
 \centering
@@ -608,7 +617,7 @@ Peak reduction relative to $\mathcal{R}$ & -- & 59.85\% & 65.98\% \\
 \label{tab:congestion_metrics}
 \end{table}
 
-Based on these values, model I would be attractive to the DSO as it significantly reduces the congestion but as established earlier, the total costs make it economically unattractive to the consumers. Model C manages to completely remove exceedance. This is because its advantages where it allows electricity sharing and capacity pooling as mentioned earlier in section \ref{subsub:centralized_model_c}. The table verifies this by showing the peak import of model C being equal to the capacity limit of the problem case. C performs best on the selected base-case congestion metrics and has the lowest aggregate economic cost. Whether individual consumers prefer C over R or I depends on the settlement mechanism. 
+Based on the values of \cref{tab:congestion_metrics}, model I would be attractive to the DSO as it significantly reduces the congestion but as established earlier, the total costs make it economically unattractive to the consumers. Model C manages to completely remove exceedance. This is because its advantages where it allows electricity sharing and capacity pooling as mentioned earlier in section \ref{subsub:centralized_model_c}. The table verifies this by showing the peak import of model C being equal to the capacity limit of the problem case. C performs best on the selected base-case congestion metrics and has the lowest aggregate economic cost. Whether individual consumers prefer C over R or I depends on the settlement mechanism. 
 
 \subsubsection{Sensitivity analysis}
 \label{subsub:sensitivity_analysis}
@@ -740,7 +749,20 @@ where $[z]_+=\max(0,z)$.
 
 
 
-The results show that C shifts slightly less load than I (55.63 versus 58.60~kWh). Instead, it changes who provides the flexibility: C1 and C2 provide 90.4\% of the shifted energy in C, compared with 51.7\% in I. Individual caps require consumers to manage their own exceedance, while pooling allows the community to rely more on members with lower disutility coefficients. This explains why C has considerably lower disutility despite providing better congestion mitigation. 
+The results show that $\mathcal{C}$ shifts slightly less load than I (55.63 versus 58.60~kWh). Instead, it changes who provides the flexibility: C1 and C2 provide 90.4\% of the shifted energy in $\mathcal{C}$, compared with 51.7\% in $\mathcal{I}$. Individual caps require consumers to manage their own exceedance, while pooling allows the community to rely more on members with lower disutility coefficients. This explains why $\mathcal{C}$ has considerably lower disutility despite providing better congestion mitigation. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/q1_hourly_load_deviation.png}
+    \caption{Hourly deviations from preferred consumption by
+    consumer class under $\mathcal{C}$. Positive and negative
+    values indicate increased and reduced consumption,
+    respectively.}
+    \label{fig:hourly_load_deviation}
+\end{figure}
+\cref{fig:hourly_load_deviation} shows through hours $0-7$, C1 and C2 predominately increase consumption. Through hours $8-14$, consumption is reduced to mitigate midday congestion and then afters at hour $11$, C1, C2, and C3 each reduce consumption by their maximum amount; $4$ kW. Even C4 contributes $0.21$ kWh. At this hour, the downward flexibility of C1, C2, and C3 is fully utilized with that additional reduction from C4 contributing to the optimal schedule. This illustrates how more expensive flexibility is utilized when cheaper flexibility is exhausted. Afterwads, at approximately hour $15$, consumers stabilize with no deviation until at the end, C1 jumps up in deviation. 
+
+
 
 The energy shifted under $\mathcal{C}$ is investigated further:
 \begin{table}[!htbp]
@@ -816,8 +838,7 @@ Collecting the coefficients gives:
 All three coefficients must be non-negative for the Lagrangian to have a finite minimum over those non-negative variables.
 \subsubsection{Internal electricity prices and settlement}
 \label{subsub:dual_settlement}
-Model $\mathcal{C}$ fixes the dispatch; the manager still has to decide what each member pays. A natural rule is
-to settle every member's net consumption at the dual $\lambda_t$ of the community balance
+Model $\mathcal{C}$ fixes the dispatch; the manager still has to decide what each member pays. A natural rule is to settle every member's net consumption at the dual $\lambda_t$ of the community balance
 \eqref{eq:community_electricity_balance}, the marginal cost of one more kWh in hour $t$:
 \begin{equation}
     \begin{aligned}
@@ -841,6 +862,16 @@ p_t-b\leq\lambda_t\leq p_t+a+\mu_t,\qquad
 \end{equation}
 A positive import implies $\lambda_t=p_t+a+\mu_t$, a positive export implies $\lambda_t=p_t-b$, and positive exceedance implies $\mu_t=\alpha^{DSO}-a$. When the cap is slack, $\mu_t=0$. Hence a binding cap can raise the internal price above the discounted import price even without any actual exceedance. By complementary slackness, the surplus is the congestion rent $S^\lambda=\sum_t\mu_t\bar P_t^{DSO}$ under these meter conditions. In the base case the maximum internal price is 5.41~DKK/kWh in hour 11, compared with $p_{11}+a=1.225$~DKK/kWh (premium 4.185~DKK/kWh).
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/q1_internal_prices.png}
+    \caption{Hourly internal electricity prices compared with
+    discounted import and export prices under $\mathcal{C}$.
+    The price premium during periods of binding capacity reflects the
+    scarcity of shared import capacity.}
+    \label{fig:internal_electricity_prices}
+\end{figure}
+Throughout the majority of the plot in \cref{fig:internal_electricity_prices}, that being through hours $0-16$ and $23$, the internal price remains above the import price. This means the shared capacity is scarce. At specifically hour $17$ and $22$, the internal price equals the import price due to the imports being positive and the capacity being slack. The community exports electricity at hours $18-20$ as internal price equals export price. At hour 21, neither importing nor exporting occurs, and the internal price lies between the discounted import and export prices. These numerical results are consistent with the previously derived meter optimality conditions.
 \subsubsection{Individual rationality by consumer type}
 \begin{table}[H]
     \centering
@@ -882,6 +913,26 @@ Numerically, $535.93-163.77=372.16$~DKK/day. Refunding the rent equally (10.24~D
 would still lose against $\mathcal{I}$. With these prices the community contract is profitable overall but not
 acceptable to every member; designing prices that keep the dispatch of $\mathcal{C}$ while balancing the budget and
 satisfying individual rationality is the object of Question~2.
+
+\textbf{Budget redistribution}\\
+A question to consider is whether unequal redistribution could satisfy the individual rational while achieving the exact budget balance. The results computed are displayed in \cref{tab:ir_redistribution_requirements}.
+\begin{table}[!htbp]
+    \centering
+    \caption{Redistribution requirements for satisfying individual rationality}
+    \label{tab:ir_redistribution_requirements}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\linewidth}{|X|r|}
+        \hline
+        \textbf{Redistribution requirement}
+        & \textbf{Amount (DKK)} \\ \hline
+        Minimum compensation to satisfy IR against $\mathcal{R}$ & 149.92 \\ \hline
+        Minimum compensation to satisfy IR against $\mathcal{I}$ & 76.17 \\ \hline
+        Minimum compensation to satisfy IR against both & 155.47 \\ \hline
+        Available manager surplus & 163.77 \\ \hline
+        \textbf{Remaining surplus after satisfying both} & \textbf{8.30} \\ \hline
+    \end{tabularx}
+\end{table}
+The manager has enough surplus to compensate every disadvantaged member where the individual rational and budget balance can be satisfied without changing the optimal dispatch. However, this assumes unrestricted member-specific transfers which is different from the uniform internal electricity prices in Q2. 
 \subsection{Model Validation}
 \label{sub:model_validation}
 The goal of model validation is to verify whether the intended mathematical models were implemented with the optimizer. The optimized appliance and meter variables were extracted and checked independently against the electricity balances, load bounds and daily requirements, deviation definitions, PV limits, battery dynamics and initial/terminal SOC, and exceedance definitions. 
