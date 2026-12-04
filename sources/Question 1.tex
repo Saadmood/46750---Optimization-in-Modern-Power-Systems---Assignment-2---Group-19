@@ -137,7 +137,7 @@ Terminal SOC is the SOC the battery ends with at the end of the 24 hour cycle. T
 The battery parameters presented in the problem are summarized in the following table:
 \begin{table}[htbp]
     \centering
-    \caption{Battery parameters and their corresponding values}
+    \caption{Battery storage, charging, discharging and efficiency parameters}
     \label{tab:battery_parameters}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabular}{|l|c|}
@@ -182,7 +182,7 @@ The first expression accounts for the disutility from deviating from the preferr
 The reference model considers the system without a contract where each consumer independently optimizes their imports $q_{i,t}^{imp}$ and exports $q_{i,t}^{exp}$. The new parameters are summarized in the following table:
 \begin{table}[htbp]
     \centering
-    \caption{Electricity price and tariff parameters}
+    \caption{Electricity price and grid tariff inputs for the reference model}
     \label{tab:electricity_price_tariffs}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabular}{|c|l|c|}
@@ -392,7 +392,7 @@ The centralized decision vector is given by:
 So far, the system has established has its model properties summarized in the following table:
 \begin{table}[H]
     \centering
-    \caption{Mathematical properties of the optimization models}
+    \caption{Mathematical properties and decomposition characteristics of models $\mathcal{R}$, $\mathcal{I}$ and $\mathcal{C}$}
     \label{tab:optimization_model_properties}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\linewidth}{|l|X|}
@@ -525,7 +525,7 @@ R_{\mathrm{peak}}^{X|\mathcal R}=
 The hourly imports are summed for each consumer in models $\mathcal{R}$ and $\mathcal{I}$. Model $\mathcal{C}$ automatically uses the communal import, which is already aggregated for all consumers. The following metrics are defined. The same aggregate cap is used to evaluate R, I and C; in R it is only an evaluation threshold. Aggregate exceedance in I, $[\sum_i q_{i,t}^{imp,\mathcal I}-\bar P_t^{DSO}]_+$, is distinct from the billed individual exceedance $\sum_i e_{i,t}$. 
 \begin{table}[H]
     \centering
-    \caption{Congestion metrics and their mathematical expressions}
+    \caption{Mathematical definitions of the aggregate grid congestion metrics}
     \label{tab:congestion_metric_definitions}
     \renewcommand{\arraystretch}{1.4}
     \begin{tabularx}{\linewidth}{|l|>{\centering\arraybackslash}X|}
@@ -579,7 +579,7 @@ The cost breakdown is shown in Figure~\ref{fig:q1_economic_cost_composition}; th
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{figures/q1_cost_breakdown.png}
-    \caption{Economic cost composition}
+    \caption{Composition of daily economic costs under $\mathcal{R}$, $\mathcal{I}$ and $\mathcal{C}$. Capacity pooling reduces disutility and eliminates exceedance penalties relative to individual contracts.}
     \label{fig:q1_economic_cost_composition}
 \end{figure}
 The cost breakdown displays the contribution of each component within the total cost. The penalties and disutility in model $\mathcal{I}$ substantially inflates the the total cost despite having relatively similar figures in PV generation, energy imports, and having considerably lower grid tariffs. Model $\mathcal{C}$ in the other hand does not experience any penalties and keeps a moderate amount of disutility and significantly lowers grid tariffs. Its combination results in the lowest total cost by a slight margin.
@@ -613,7 +613,7 @@ Congested hours                        & 9     & 3     & 0 \\
 Peak reduction relative to $\mathcal{R}$ & -- & 59.85\% & 65.98\% \\
 \hline
 \end{tabular}
-\caption{Comparison of peak import and grid congestion metrics.}
+\caption{Base-case peak import and aggregate congestion metrics evaluated against the 9.39~kW capacity limit}
 \label{tab:congestion_metrics}
 \end{table}
 
@@ -630,7 +630,7 @@ Figure~\ref{fig:tariffs_sensitivity_analysis} displays the results of varying th
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{figures/q1_discount_sensitivity_tariffs.png}
-    \caption{Tariffs sensitivity analysis}
+    \caption{Sensitivity of daily economic costs to the tariff discount. Model $\mathcal{C}$ becomes cheaper than the reference at a discount of approximately 48.38\%.}
     \label{fig:tariffs_sensitivity_analysis}
 \end{figure}
 
@@ -640,7 +640,7 @@ Model $\mathcal{C}$ reaches a break-even point at approximately 48.38\%, where i
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{figures/q1_discount_sensitivity_exceedance.png}
-    \caption{Tariff discounts effect on exceedance}
+    \caption{Total daily aggregate capacity exceedance under varying tariff discounts. Model $\mathcal{C}$ eliminates exceedance across all tested discounts.}
     \label{fig:tariff_discount_exceedance}
 \end{figure}
 Figure \ref{fig:tariff_discount_exceedance} appears to show no change in the exceedance by altering the tariff discounts. The penalty remains fixed at 10~DKK/kWh, considerably larger than the discounted import tariff throughout the sweep. The observed congestion response is therefore nearly unchanged; C maintains zero exceedance in all tested discount cases. The discount mainly provides an economic participation incentive in this experiment, rather than additional congestion mitigation. 
@@ -652,14 +652,13 @@ Figures~\ref{fig:capacity_limit_sensitivity_analysis} and \ref{fig:q1_capacity_e
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{figures/q1_capacity_sensitivity.png}
-    \caption{Capacity limit sensitivity analysis}
+    \caption{Daily economic costs under varying aggregate capacity limits. Model $\mathcal{C}$ reaches economic break-even relative to $\mathcal{R}$ at a lower capacity limit than $\mathcal{I}$.}
     \label{fig:capacity_limit_sensitivity_analysis}
 \end{figure}
 Increasing the capacity limit relaxes the soft cap and cannot increase the optimal economic cost: any previously feasible appliance schedule remains feasible with weakly lower exceedance charges. Individual cost components need not decrease monotonically. Both contractual models become cheaper than R at sufficiently relaxed caps. The break-even intervals are displayed as follows:
 \begin{table}[H]
     \centering
-    \caption{Break-even capacity intervals for the individual
-    and community contracts}
+    \caption{Economic break-even intervals for the aggregate capacity limit relative to $\mathcal{R}$}
     \label{tab:break_even_capacity}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabular}{|c|c|}
@@ -674,7 +673,7 @@ C therefore becomes economically attractive under a substantially tighter capaci
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{figures/q1_capacity_sensitivity_exceedance.png}
-    \caption{Total daily exceedance versus aggregate capacity limit}
+    \caption{Total daily aggregate capacity exceedance under varying capacity limits. Model $\mathcal{C}$ eliminates exceedance at capacity limits of 7.043~kW and above within the tested range.}
     \label{fig:q1_capacity_exceedance}
 \end{figure}
 Across the tested capacities, total exceedance decreases as the cap increases. For R this occurs because its unchanged import profile is evaluated against a different threshold, not because its dispatch changes. C has zero exceedance at the tested capacity of 7.0425~kW and all higher tested capacities. I still has 0.28~kWh of exceedance at 14.085~kW and approximately zero at 18.78~kW; these are sampled results, not exact congestion-elimination thresholds. At the tightest cap (4.695~kW), C costs 795.15~DKK/day versus 864.35 for I but exhibits slightly more aggregate exceedance (39.92 versus 39.16~kWh). Minimizing economic cost does not guarantee minimum congestion. The DSO should choose the cap in relation to the feeder's physical capacity and consumer participation, not simply increase it to reduce measured exceedance.
@@ -685,7 +684,7 @@ The expected result for increasing the penalty should be a greater compliance wi
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{figures/q1_penalty_sensitivity.png}
-    \caption{Varying the penalty}
+    \caption{Sensitivity of daily economic costs to the exceedance penalty. The cost of $\mathcal{C}$ stabilizes at penalties of 5~DKK/kWh and above within the tested range.}
     \label{fig:penalty_sensitivity_analysis}
 \end{figure}
 
@@ -694,7 +693,7 @@ The optimal cost of both contractual models increases as the penalty increases w
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\linewidth]{figures/q1_penalty_sensitivity_exceedance.png}
-    \caption{Total daily exceedance versus the penalty coefficient}
+    \caption{Total daily aggregate capacity exceedance under varying penalties. Model $\mathcal{C}$ eliminates exceedance at a lower tested penalty than $\mathcal{I}$, which retains residual exceedance.}
     \label{fig:q1_penalty_exceedance}
 \end{figure}
 
@@ -727,7 +726,7 @@ where $[z]_+=\max(0,z)$.
 
 \begin{table}[!htbp]
     \centering
-    \caption{Total load redistribution by consumer class across the three models}
+    \caption{Daily matched load redistribution by consumer class across the three models}
     \label{tab:load_redistribution_by_class}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\linewidth}{|X|r|r|r|}
@@ -767,7 +766,7 @@ The results show that $\mathcal{C}$ shifts slightly less load than I (55.63 vers
 The energy shifted under $\mathcal{C}$ is investigated further:
 \begin{table}[!htbp]
     \centering
-    \caption{Load redistribution by consumer class under varying capacity limits for model $\mathcal{C}$}
+    \caption{Daily matched load redistribution by consumer class under varying aggregate capacity limits in $\mathcal{C}$}
     \label{tab:capacity_sensitivity_load_redistribution}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\linewidth}{|X|r|r|r|r|}
@@ -793,7 +792,7 @@ The energy shifted under $\mathcal{C}$ is investigated further:
 \begin{figure}[H]
     \centering
     \includegraphics[width=1\linewidth]{figures/q1_energy_shifted.png}
-    \caption{Energy shifted}
+    \caption{Daily load redistribution by consumer class under varying aggregate capacity limits in $\mathcal{C}$. More expensive flexibility is progressively utilized as capacity tightens, except at the most restrictive tested limit.}
     \label{fig:q1_energy_shifted}
 \end{figure}
 
@@ -918,7 +917,7 @@ satisfying individual rationality is the object of Question~2.
 A question to consider is whether unequal redistribution could satisfy the individual rational while achieving the exact budget balance. The results computed are displayed in \cref{tab:ir_redistribution_requirements}.
 \begin{table}[!htbp]
     \centering
-    \caption{Redistribution requirements for satisfying individual rationality}
+    \caption{Minimum lump-sum compensation required to satisfy individual rationality relative to the reference and individual contracts}
     \label{tab:ir_redistribution_requirements}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\linewidth}{|X|r|}
@@ -950,7 +949,7 @@ J_{\mathrm{reconstructed}}^{\mathcal C}
 Both the reconstructed cost and Gurobi's optimal objective are 372.162434~DKK/day at the reported precision. Settlement accounting was also checked using \eqref{eq:q1_settlement_accounting}.
 \begin{table}[H]
 \centering
-\caption{Summary of model validation tests (zero at the displayed precision).}
+\caption{Numerical validation residuals for the implemented models and settlement accounting, rounded to the displayed precision.}
 \label{tab:model_validation_results}
 \begin{tabularx}{\linewidth}{Xc}
 \toprule
