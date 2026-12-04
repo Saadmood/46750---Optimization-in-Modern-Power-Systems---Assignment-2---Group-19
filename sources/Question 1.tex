@@ -820,7 +820,7 @@ Model $\mathcal{C}$ on the other hand never exceeded the capacity limit in the d
     \end{tabularx}
 \end{table}
 
-The congestion results display how both model $\mathcal{I}$ and $\mathcal{C}$ stagnate in exceedance after a penalty of approximately $5 - 5.25$ DKK/kWh. Afterwards, model $\mathcal{C}$ continues with no exceedance and model $\mathcal{I}$ with a low exceedance of $4.8$ kWh. This shows that despite increasing the penalty costs considerably, model $\mathcal{I}$ remains fixed on exceedance. This means that the DSO would benefit as long as the penalty costs increase \textcolor{red}{im unsure but does DSO get the money? if so then i can say that increasing the penalty always helps the DSO}. A penalty of $5$ DKK/kWh already achieves zero exceedance. Higher penalties may nevertheless provide incentives under different operating conditions. 
+The congestion results display how both model $\mathcal{I}$ and $\mathcal{C}$ stagnate in exceedance after a point. Afterwards, model $\mathcal{C}$ continues with no exceedance and model $\mathcal{I}$ with a low exceedance of $4.8$ kWh. This shows that despite increasing the penalty costs considerably, model $\mathcal{I}$ remains fixed on exceedance. This means that the DSO would benefit as long as the penalty costs increase however, the congestion mitigation is not obtained. Furthermore, the contract becomes increasingly unnatractive to the individual consumers. A penalty of $5$ DKK/kWh already achieves zero exceedance. Higher penalties may nevertheless provide incentives under different operating conditions. 
 
 \subsubsection{Flexibility allocation analysis}
 \label{subsub:flexibility_allocation_analysis}
@@ -852,7 +852,7 @@ where $[z]_+=\max(0,z)$.
     \label{tab:load_redistribution_by_class}
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\linewidth}{|X|r|r|r|}
-        \hline
+                \hline
         \textbf{Consumer class}
         & $\boldsymbol{\mathcal{R}}$ \textbf{(kWh)}
         & $\boldsymbol{\mathcal{I}}$ \textbf{(kWh)}
@@ -867,6 +867,8 @@ where $[z]_+=\max(0,z)$.
         & \textbf{55.63} \\ \hline
     \end{tabularx}
 \end{table}
+
+
 
 The results show how model $\mathcal{C}$ does not shift substantially more than $\mathcal{I}$. Instead, it changes who provides the flexibility. This explains why $\mathcal{C}$ has considerably lower disutility despite providing better congestion mitigation. 
 
@@ -896,4 +898,15 @@ The energy shifted under $\mathcal{C}$ is investigated further:
     \end{tabularx}
 \end{table}
 
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{q1_energy_shifted.png}
+    \caption{Energy shifted}
+    \label{fig:q1_energy_shifted}
+\end{figure}
+
 The results display that as the capacity limit tightens, the community generally mobilizes cheaper flexibility first and progressively utilized more expensive flexibility. At the tightest capacity limit, this trend changes. Expensive flexibility is no longer utilized by C3 and C4 and the community accepts substantial exceedance instead. This suggests that further expensive load shifting is no longer economically viable within the resulting optimal dispatch. 
+
+\subsection{Model Validation}
+\label{sub:model_validation}
+
