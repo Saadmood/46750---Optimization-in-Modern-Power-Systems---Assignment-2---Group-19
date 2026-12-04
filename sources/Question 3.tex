@@ -51,12 +51,12 @@ $\boldsymbol{x}=(x_t)_{t\in\mathcal{T}}$ stays a single first-stage decision tak
 changes is stated.
 
 \paragraph{Lower level.} For every $s\in\mathcal{S}$ and $i\in\mathcal{I}$, member $i$ solves its problem of
-Question~2 \eqref{eq:dp-lower} with the scenario data \eqref{eq:q3-scen}; its decisions $\mathbf{y}_{is}$
+Question~2 \eqref{eq:dp-lower-obj}--\eqref{eq:dp-lower} with the scenario data \eqref{eq:q3-scen}; its decisions $\mathbf{y}_{is}$
 (import, export, load, PV, battery) and its multipliers $\boldsymbol{\lambda}_{is}$ carry the index $s$. The problem is
-replaced by its KKT conditions \eqref{eq:dp-kkt-imp}, one system per member and per scenario, with the complementarity
+replaced by its KKT conditions \eqref{eq:dp-kkt-imp}--\eqref{eq:dp-comp}, one system per member and per scenario, with the complementarity
 conditions linearised by big-M (binaries $\mathbf z_{is}$). Since a member buys and sells at the same price $x_t$, the
 implementation writes its exchange as one free net variable and its load as upward and downward shifts within their
-bounds: the same LP as \eqref{eq:dp-upper}, without the import/export split and without the bounds that cannot bind,
+bounds: the same LP as \eqref{eq:dp-lower-obj}--\eqref{eq:dp-lower}, without the import/export split and without the bounds that cannot bind,
 which leaves 2\,672 binaries instead of the 3\,904 of Question~2. Its cost at the optimum is linearised by
 strong duality as in \eqref{eq:dp-sd},
 \begin{equation}
@@ -67,7 +67,7 @@ strong duality as in \eqref{eq:dp-sd},
 where $D_{is}$ is the dual objective of member $i$ in scenario $s$, linear in $\boldsymbol{x}$ and in the
 multipliers $\boldsymbol{\lambda}_{is}$ because $\theta$ only enters right-hand sides.
 
-\paragraph{Upper level.} For every scenario, the exact meter \eqref{eq:dp-meter} of Question~2 holds with the import
+\paragraph{Upper level.} For every scenario, the exact meter \eqref{eq:dp-meter-excl}--\eqref{eq:dp-meter} of Question~2 holds with the import
 $P^{imp}_{ts}$, the export $P^{exp}_{ts}$, the exceedance $e_{ts}$ and the binaries $z^{m}_{ts}$, $z^{e}_{ts}$, so that
 $e_{ts}=\max(0,P^{imp}_{ts}-\overline P^{DSO}_t)$ in every scenario. With the discounted tariffs $a$ and $b$ of Question~1, Eqs.~\eqref{eq:discounted_import_tariff}--\eqref{eq:discounted_export_tariff},
 the cost paid to the DSO is
@@ -87,7 +87,7 @@ where $\alpha=\alpha^{DSO}$ is the penalty per kWh above the cap. The manager mi
   \label{eq:q3-bb}\\
   & \sum_{s}\pi_s\big(f_{is}(\boldsymbol{x})-C^{I}_{is}\big)\le 0,\qquad \forall i\in\mathcal{I},
   \label{eq:q3-ir}\\
-  & \text{lower-level KKT systems, meter \eqref{eq:dp-kkt-imp}, } 0\le x_t\le 15,\qquad \forall s,\,t,\nonumber
+  & \text{lower-level KKT systems, meter \eqref{eq:dp-meter-excl}--\eqref{eq:dp-meter}, } 0\le x_t\le 15,\qquad \forall s,\,t,\nonumber
 \end{align}
 where $C^{I}_{is}$ is the cost of member $i$ under its individual contract (model $\mathcal{I}$,
 Section~\ref{subsub:individual_contract}) in scenario $s$, the benchmark used in Question~2. Budget balance
@@ -107,7 +107,7 @@ manager: it accepts that a member may lose on some days, and it does not guarant
 every day. The benchmark $C^{I}_{is}$ is the one of Question~2, so that the comparison isolates the effect of the
 uncertainty rather than of a change of benchmark; it is computed per scenario because a member's cost under its
 individual contract depends on its own profile, which it knows when it decides. Finally, the meter is kept exact
-\eqref{eq:dp-meter}: without its binaries, the community could import and export in the same hour, or report an
+\eqref{eq:dp-meter-excl}--\eqref{eq:dp-meter}: without its binaries, the community could import and export in the same hour, or report an
 exceedance larger than the real one, which inflates $C^{DSO}_s$ artificially and lets the equality \eqref{eq:q3-bb}
 be met by ``burning'' money instead of through the prices.
 
